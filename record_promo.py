@@ -1,0 +1,341 @@
+"""Drive the real Taghfila app on an Android 14 emulator and screen-record it.
+
+Runs inside GitHub Actions (reactivecircus/android-emulator-runner) where adb is
+already pointed at a booted device. Writes out/promo.mp4 plus out/promo-log.txt
+with MARKJSON lines giving each beat's offset from the start of the recording,
+so the edit can cut on exact frames.
+"""
+import json
+import os
+import re
+import struct
+import subprocess as sp
+import time
+import traceback
+import wave
+import xml.etree.ElementTree as ET
+
+PKG = 'com.taghfila.alarm'
+ACT = PKG + '/.MainActivity'
+APK = os.environ.get('APK', 'taghfila.apk')
+OUT = os.path.abspath('out')
+os.makedirs(OUT, exist_ok=True)
+LOG = open(os.path.join(OUT, 'promo-log.txt'), 'w', encoding='utf-8')
+T0 = time.monotonic()
+REC0 = None
+REC = None
+W, H = 1080, 1920
+
+
+def log(msg):
+    line = 'T+%7.2f  %s' % (time.monotonic() - T0, msg)
+    print(line, flush=True)
+    LOG.write(line + '\n')
+    LOG.flush()
+
+
+def mark(name):
+    t = time.monotonic() - REC0 if REC0 else 0.0
+    log('beat ' + name)
+    print('MARKJSON ' + json.dumps({'name': name, 't': round(t, 2)}), flush=True)
+
+
+def adb(*a, timeout=300, check=False):
+    p = sp.run(['adb'] + [str(x) for x in a], stdout=sp.PIPE, stderr=sp.STDOUT,
+               text=True, timeout=timeout)
+    if check and p.returncode:
+        raise RuntimeError('adb ' + ' '.join(map(str, a)) + ': ' + p.stdout[-900:])
+    return p.stdout
+
+
+def sh(c, **kw):
+    return adb('shell', c, **kw)
+
+
+def dump():
+    sh('uiautomator dump /sdcard/ui.xml', check=False)
+    s = sh('cat /sdcard/ui.xml', check=False)
+    try:
+        return ET.fromstring(s[s.index('<?xml'):])
+    except Exception:
+        return ET.Element('hierarchy')
+
+
+def find(root, needle, contains=False):
+    for n in root.iter('node'):
+        v = n.get('text') or ''
+        if (needle.casefold() in v.casefold()) if contains else (v.strip().casefold() == needle.casefold()):
+            return n
+    return None
+
+
+def by_id(root, name):
+    for n in root.iter('node'):
+        if (n.get('resource-id') or '').endswith('id/' + name):
+            return n
+    return None
+
+
+def center(n):
+    x1, y1, x2, y2 = map(int, re.findall(r'-?\d+', n.get('bounds', '[0,0][0,0]')))
+    return (x1 + x2) // 2, (y1 + y2) // 2
+
+
+def tapn(n):
+    x, y = center(n)
+    sh('input tap %d %d' % (x, y))
+    log('tap %r at %d,%d' % (n.get('text'), x, y))
+
+
+def wait(needle, timeout=45, contains=False):
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        n = find(dump(), needle, contains)
+        if n is not None:
+            return n
+        time.sleep(0.35)
+    raise RuntimeError('UI never showed: ' + needle)
+
+
+def wait_soft(needle, timeout=8, contains=False):
+    try:
+        return wait(needle, timeout, contains)
+    except RuntimeError:
+        return None
+
+
+def swipe_up():
+    sh('input swipe %d %d %d %d 320' % (W // 2, int(H * 0.74), W // 2, int(H * 0.30)))
+    time.sleep(0.7)
+
+
+def swipe_down():
+    sh('input swipe %d %d %d %d 320' % (W // 2, int(H * 0.30), W // 2, int(H * 0.74)))
+    time.sleep(0.7)
+
+
+def scroll_top(n=7):
+    for _ in range(n):
+        swipe_down()
+
+
+def on_screen(n):
+    x, y = center(n)
+    return int(H * 0.10) < y < int(H * 0.88) and 0 < x < W
+
+
+def scroll_to(needle, tries=14, contains=False):
+    scroll_top()
+    for _ in range(tries):
+        n = find(dump(), needle, contains)
+        if n is not None and on_screen(n):
+            return n
+        swipe_up()
+    n = find(dump(), needle, contains)
+    if n is None:
+        raise RuntimeError('UI never showed after scrolling: ' + needle)
+    return n
+
+
+def write_chime(path):
+    """A short soft two-note chime, so the tone picker has a real file to pick."""
+    rate = 44100
+    notes = [(784, 0.55), (1046, 0.9)]
+    frames = bytearray()
+    for freq, dur in notes:
+        n = int(rate * dur)
+        for i in range(n):
+            env = min(1.0, i / (rate * 0.02)) * min(1.0, (n - i) / (rate * 0.25))
+            v = 0.32 * env * (0.7 * __import__('math').sin(2 * 3.141592653589793 * freq * i / rate)
+                              + 0.3 * __import__('math').sin(2 * 3.141592653589793 * freq * 2 * i / rate))
+            frames += struct.pack('<h', int(v * 32767))
+    with wave.open(path, 'wb') as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(bytes(frames))
+
+
+def equation_answer(text):
+    m = re.search(r'(\d+)\s*([+\-\u2212])\s*(\d+)', text)
+    if not m:
+        raise RuntimeError('no equation on screen: ' + repr(text))
+    a, op, b = int(m.group(1)), m.group(2), int(m.group(3))
+    return a + b if op == '+' else a - b
+
+
+def type_answer(value):
+    field = by_id(dump(), 'answer')
+    if field is None:
+        raise RuntimeError('answer field missing')
+    tapn(field)
+    time.sleep(0.6)
+    sh('input keyevent 123')
+    for _ in range(8):
+        sh('input keyevent 67')
+    sh('input text ' + str(value))
+    time.sleep(0.7)
+    sh('input keyevent 4')
+    time.sleep(0.9)
+
+
+def rec_start():
+    global REC0, REC
+    sh('rm -f /sdcard/promo.mp4', check=False)
+    REC = sp.Popen(['adb', 'shell', 'screenrecord', '--size', '%dx%d' % (W, H),
+                    '--bit-rate', '16000000', '--time-limit', '170', '/sdcard/promo.mp4'],
+                   stdout=sp.DEVNULL, stderr=sp.DEVNULL)
+    REC0 = time.monotonic()
+    log('screen recording started')
+
+
+def rec_stop():
+    sh('pkill -INT screenrecord', check=False)
+    try:
+        if REC is not None:
+            REC.wait(timeout=30)
+    except Exception:
+        pass
+    time.sleep(2)
+    adb('pull', '/sdcard/promo.mp4', os.path.join(OUT, 'promo.mp4'), check=True)
+    log('recording pulled: ' + os.path.join(OUT, 'promo.mp4'))
+
+
+def run():
+    # ---- device setup -------------------------------------------------------
+    log(adb('install', '-r', APK, check=True).strip())
+    sh('pm clear ' + PKG, check=False)
+    sh('pm grant %s android.permission.POST_NOTIFICATIONS' % PKG, check=False)
+    sh('appops set %s USE_FULL_SCREEN_INTENT allow' % PKG, check=False)
+    sh('cmd deviceidle whitelist +' + PKG, check=False)
+    sh('settings put system screen_off_timeout 1800000', check=False)
+    sh('wm size %dx%d' % (W, H), check=False)
+    sh('wm density 420', check=False)
+    time.sleep(1.5)
+    log('wm size: ' + sh('wm size', check=False).strip().replace('\n', ' '))
+
+    chime = os.path.join(OUT, 'calm.wav')
+    write_chime(chime)
+    adb('push', chime, '/sdcard/Download/calm.wav', check=False)
+    sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE '
+       '-d file:///sdcard/Download/calm.wav', check=False)
+    time.sleep(1.5)
+
+    sh('am start -n ' + ACT, check=False)
+    wait('هتنام الساعة', 120)
+    time.sleep(1.5)
+
+    # ---- recording starts on the main screen --------------------------------
+    rec_start()
+    time.sleep(2.8)
+    mark('main')
+
+    tapn(wait('ساعة +'))
+    time.sleep(0.9)
+    tapn(wait('ساعة +'))
+    time.sleep(0.9)
+    tapn(wait('دقيقة +'))
+    time.sleep(1.1)
+    mark('bedtime_edited')
+
+    tapn(wait('بعد نص ساعة'))
+    time.sleep(2.8)
+    mark('options')
+
+    time.sleep(1.4)
+    tapn(wait('6 دورات'))
+    time.sleep(1.4)
+    mark('armed')
+
+    swipe_up()
+    time.sleep(1.8)
+    mark('armed_card')
+
+    swipe_up()
+    time.sleep(0.9)
+
+    # ---- ringtone: a track from the phone ----------------------------------
+    tapn(scroll_to('تغيير'))
+    time.sleep(2.2)
+    mark('tone_dialog')
+    picked = False
+    item = find(dump(), 'ملف من التليفون')
+    if item is not None:
+        tapn(item)
+        time.sleep(3.0)
+        mark('file_picker')
+        drawer = find(dump(), 'Downloads', contains=True) or find(dump(), 'التنزيلات', contains=True)
+        if drawer is not None:
+            tapn(drawer)
+            time.sleep(2.2)
+        f = wait_soft('calm.wav', 10)
+        if f is not None:
+            tapn(f)
+            time.sleep(2.2)
+            picked = True
+            mark('tone_file')
+        else:
+            log('the picker did not show the pushed file')
+            sh('input keyevent 4', check=False)
+            time.sleep(1.2)
+            mark('file_picker_failed')
+    if not picked:
+        tapn(scroll_to('تغيير'))
+        time.sleep(1.8)
+        items = [n for n in dump().iter('node')
+                 if (n.get('resource-id') or '') == 'android:id/text1']
+        if not items:
+            raise RuntimeError('ringtone dialog is empty')
+        tapn(items[0])
+        time.sleep(1.6)
+        mark('tone_system')
+
+    # ---- the alarm, ringing over the lock screen ---------------------------
+    tapn(scroll_to('جرّب'))
+    time.sleep(1.3)
+    mark('try_toast')
+    sh('input keyevent 26', check=False)
+    time.sleep(1.0)
+    mark('screen_off')
+    wait('حل المسألة عشا', 70, contains=True)
+    time.sleep(2.2)
+    mark('alarm_up')
+    sh('input keyevent 224', check=False)
+    time.sleep(0.8)
+
+    text = by_id(dump(), 'equation').get('text')
+    ans = equation_answer(text)
+    log('mission %s (answer %d)' % (text, ans))
+    type_answer(ans + 1)
+    tapn(wait('تأكيد'))
+    time.sleep(2.8)
+    mark('wrong_answer')
+
+    text2 = by_id(dump(), 'equation').get('text')
+    ans2 = equation_answer(text2)
+    log('second mission %s (answer %d)' % (text2, ans2))
+    type_answer(ans2)
+    tapn(wait('تأكيد'))
+    time.sleep(3.2)
+    mark('solved')
+
+    sh('am start -n ' + ACT, check=False)
+    time.sleep(2.0)
+    scroll_top()
+    time.sleep(2.2)
+    mark('end')
+
+    rec_stop()
+
+
+if __name__ == '__main__':
+    try:
+        run()
+        log('DONE')
+    except Exception:
+        log('FAILED\n' + traceback.format_exc())
+        try:
+            rec_stop()
+        except Exception:
+            log('could not stop the recorder:\n' + traceback.format_exc())
+        raise
