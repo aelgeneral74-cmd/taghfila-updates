@@ -1,0 +1,53 @@
+T+   3.06  Performing Streamed Install
+Success
+T+   5.93  wm size: Physical size: 1080x2400 Override size: 1080x1920
+T+   6.58  no ffmpeg on the runner, the wav alone will have to do
+T+  10.70  pushed the tone file: total 132 | -rw-rw---- 1 u0_a183 media_rw 127934 2026-12-14 08:11 calm.wav
+T+  17.93  screen recording started
+T+  20.73  beat main
+MARKJSON {"name": "main", "t": 2.8}
+T+  23.16  tap 'ساعة +' at 891,688
+T+  26.21  tap 'ساعة +' at 891,688
+T+  29.26  tap 'دقيقة +' at 888,826
+T+  30.36  beat bedtime_edited
+MARKJSON {"name": "bedtime_edited", "t": 12.43}
+T+  32.66  tap 'بعد نص ساعة' at 243,963
+T+  35.46  beat options
+MARKJSON {"name": "options", "t": 17.53}
+T+  39.35  tap '6 دورات' at 540,404
+T+  40.75  beat armed
+MARKJSON {"name": "armed", "t": 22.83}
+T+  43.77  beat armed_card
+MARKJSON {"name": "armed_card", "t": 25.84}
+T+  43.77  opening the tone list
+T+  61.84  tap 'تغيير' at 909,1091
+T+  63.44  beat tone_dialog
+MARKJSON {"name": "tone_dialog", "t": 45.52}
+T+  68.97  beat tone_phone_row
+MARKJSON {"name": "tone_phone_row", "t": 51.05}
+T+  71.07  phone row visible: True
+T+  78.15  tap 'Argon' at 540,348
+T+  80.15  beat tone_system
+MARKJSON {"name": "tone_system", "t": 62.23}
+T+  82.33  ringtone now: دقيقة + | دقيقة - | بعد 10 دقايق | بعد ربع ساعة | بعد نص ساعة | احسب أوقات الصحيان | المنبه مفعّل | هيرن 5:55 م · بعد 9 س و 43 د | إلغاء المنبه | نغمة المنبه | Argon | تغيير | جرّب | عشان المنبه يرن ف
+T+ 100.19  tap 'جرّب' at 734,1135
+T+ 101.49  beat try_toast
+MARKJSON {"name": "try_toast", "t": 83.56}
+T+ 102.53  beat screen_off
+MARKJSON {"name": "screen_off", "t": 84.6}
+T+ 110.15  beat alarm_up
+MARKJSON {"name": "alarm_up", "t": 92.23}
+T+ 113.02  mission 74 + 15 = ? (answer 89)
+T+ 115.06  tap 'الإجابة' at 540,1105
+T+ 120.16  tap 'تأكيد' at 540,1295
+T+ 122.96  beat wrong_answer
+MARKJSON {"name": "wrong_answer", "t": 105.03}
+T+ 124.97  second mission 17 + 43 = ? (answer 60)
+T+ 127.01  tap 'الإجابة' at 540,1105
+T+ 131.61  tap 'تأكيد' at 540,1295
+T+ 132.81  beat solved
+MARKJSON {"name": "solved", "t": 114.88}
+T+ 147.51  beat end
+MARKJSON {"name": "end", "t": 129.59}
+T+ 149.78  recording pulled: /home/runner/work/taghfila-updates/taghfila-updates/out/promo.mp4
+T+ 149.78  DONE
