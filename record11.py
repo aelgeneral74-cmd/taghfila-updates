@@ -243,6 +243,18 @@ def clear_anr():
     return False
 
 
+def centers():
+    out = {}
+    for n in dump().iter('node'):
+        t = (n.get('text') or '').strip()
+        if t and t not in out:
+            try:
+                out[t] = center(n)
+            except Exception:
+                pass
+    return out
+
+
 def texts():
     out = []
     for n in dump().iter('node'):
@@ -289,41 +301,52 @@ def run():
     time.sleep(3.2)
     mark('main')
 
+    C = centers()
+    log('coords: ' + ' | '.join('%s=%s' % (k, v) for k, v in C.items())[:400])
+
+    def tap_lbl(lbl):
+        if lbl not in C:
+            raise RuntimeError('no coordinates for ' + lbl)
+        x, y = C[lbl]
+        sh('input tap %d %d' % (x, y))
+        log('tap %r at %d,%d' % (lbl, x, y))
+
     # clock input
     for _ in range(2):
-        tapn(wait('\u0633\u0627\u0639\u0629 +')); time.sleep(0.9)
+        tap_lbl('\u0633\u0627\u0639\u0629 +'); time.sleep(0.9)
     for _ in range(3):
-        tapn(wait('\u062f\u0642\u064a\u0642\u0629 +')); time.sleep(0.9)
+        tap_lbl('\u062f\u0642\u064a\u0642\u0629 +'); time.sleep(0.9)
     time.sleep(1.2)
     mark('clock_input')
     note('clock_input')
 
     # sleep-in-N quick choices
     for lbl in ('\u0628\u0639\u062f 10 \u062f\u0642\u0627\u064a\u0642', '\u0628\u0639\u062f \u0631\u0628\u0639 \u0633\u0627\u0639\u0629', '\u0628\u0639\u062f \u0646\u0635 \u0633\u0627\u0639\u0629'):
-        n = wait_soft(lbl, 6)
-        if n is not None:
-            tapn(n); time.sleep(1.6)
+        try:
+            tap_lbl(lbl); time.sleep(1.6)
+        except Exception:
+            log('missing quick button ' + lbl)
     mark('quick_picks')
     note('quick_picks')
 
     # the -5 / +5 stepper
-    minus = find(dump(), '-5', contains=True)
-    plus = find(dump(), '+5', contains=True)
-    log('stepper minus=%r plus=%r' % (minus.get('text') if minus is not None else None,
-                                      plus.get('text') if plus is not None else None))
-    if minus is not None:
-        for _ in range(2):
-            tapn(minus); time.sleep(0.8); minus = find(dump(), '-5', contains=True) or minus
-        time.sleep(0.8)
-    if plus is not None:
-        for _ in range(2):
-            tapn(plus); time.sleep(0.8); plus = find(dump(), '+5', contains=True) or plus
-        time.sleep(1.2)
+    C = centers()
+    minus = ('-5', C.get('-5 \u062f\u0642\u0627\u064a\u0642'))
+    plus = ('+5', C.get('+5 \u062f\u0642\u0627\u064a\u0642'))
+    log('stepper minus=%r plus=%r' % (minus[1], plus[1]))
+    for _ in range(2):
+        if minus[1]:
+            sh('input tap %d %d' % minus[1]); time.sleep(0.8)
+    time.sleep(0.8)
+    for _ in range(2):
+        if plus[1]:
+            sh('input tap %d %d' % plus[1]); time.sleep(0.8)
+    time.sleep(1.2)
     mark('nap_stepper')
     note('nap_stepper')
 
     # the full ladder
-    tapn(wait('\u0627\u062d\u0633\u0628 \u0623\u0648\u0642\u0627\u062a', contains=True))
+    tap_lbl('\u0627\u062d\u0633\u0628 \u0623\u0648\u0642\u0627\u062a \u0627\u0644\u0635\u062d\u064a\u0627\u0646')
     time.sleep(2.6)
     mark('ladder_top')
     note('ladder_top')
