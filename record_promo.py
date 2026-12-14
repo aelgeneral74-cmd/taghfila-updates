@@ -6,6 +6,7 @@ with MARKJSON lines giving each beat's offset from the start of the recording,
 so the edit can cut on exact frames.
 """
 import json
+import math
 import os
 import re
 import struct
@@ -61,10 +62,17 @@ def dump():
         return ET.Element('hierarchy')
 
 
+def _matches(n, needle, contains):
+    for attr in ('text', 'content-desc'):
+        v = n.get(attr) or ''
+        if (needle.casefold() in v.casefold()) if contains else (v.strip().casefold() == needle.casefold()):
+            return True
+    return False
+
+
 def find(root, needle, contains=False):
     for n in root.iter('node'):
-        v = n.get('text') or ''
-        if (needle.casefold() in v.casefold()) if contains else (v.strip().casefold() == needle.casefold()):
+        if _matches(n, needle, contains):
             return n
     return None
 
@@ -84,7 +92,7 @@ def center(n):
 def tapn(n):
     x, y = center(n)
     sh('input tap %d %d' % (x, y))
-    log('tap %r at %d,%d' % (n.get('text'), x, y))
+    log('tap %r at %d,%d' % (n.get('text') or n.get('content-desc'), x, y))
 
 
 def wait(needle, timeout=45, contains=False):
@@ -104,13 +112,13 @@ def wait_soft(needle, timeout=8, contains=False):
         return None
 
 
-def swipe_up():
-    sh('input swipe %d %d %d %d 320' % (W // 2, int(H * 0.74), W // 2, int(H * 0.30)))
+def swipe_up(ms=320):
+    sh('input swipe %d %d %d %d %d' % (W // 2, int(H * 0.74), W // 2, int(H * 0.30), ms))
     time.sleep(0.7)
 
 
-def swipe_down():
-    sh('input swipe %d %d %d %d 320' % (W // 2, int(H * 0.30), W // 2, int(H * 0.74)))
+def swipe_down(ms=320):
+    sh('input swipe %d %d %d %d %d' % (W // 2, int(H * 0.30), W // 2, int(H * 0.74), ms))
     time.sleep(0.7)
 
 
@@ -124,8 +132,8 @@ def on_screen(n):
     return int(H * 0.10) < y < int(H * 0.88) and 0 < x < W
 
 
-def scroll_to(needle, tries=14, contains=False):
-    scroll_top()
+def scroll_down_to(needle, tries=8, contains=False):
+    """The flow only ever moves down the screen, so swipe up until it shows."""
     for _ in range(tries):
         n = find(dump(), needle, contains)
         if n is not None and on_screen(n):
@@ -140,14 +148,13 @@ def scroll_to(needle, tries=14, contains=False):
 def write_chime(path):
     """A short soft two-note chime, so the tone picker has a real file to pick."""
     rate = 44100
-    notes = [(784, 0.55), (1046, 0.9)]
     frames = bytearray()
-    for freq, dur in notes:
+    for freq, dur in ((784, 0.55), (1046, 0.9)):
         n = int(rate * dur)
         for i in range(n):
             env = min(1.0, i / (rate * 0.02)) * min(1.0, (n - i) / (rate * 0.25))
-            v = 0.32 * env * (0.7 * __import__('math').sin(2 * 3.141592653589793 * freq * i / rate)
-                              + 0.3 * __import__('math').sin(2 * 3.141592653589793 * freq * 2 * i / rate))
+            v = 0.32 * env * (0.7 * math.sin(2 * math.pi * freq * i / rate)
+                              + 0.3 * math.sin(2 * math.pi * freq * 2 * i / rate))
             frames += struct.pack('<h', int(v * 32767))
     with wave.open(path, 'wb') as w:
         w.setnchannels(1)
@@ -201,6 +208,45 @@ def rec_stop():
     log('recording pulled: ' + os.path.join(OUT, 'promo.mp4'))
 
 
+def back_to_app():
+    """Recover to a known state: the main screen, scrolled to the top."""
+    sh('am start -n ' + ACT, check=False)
+    time.sleep(2.5)
+    scroll_top()
+
+
+def pick_tone_from_phone():
+    """Open the picker, walk to Downloads, take the pushed file. True on success."""
+    tapn(scroll_down_to('تغيير'))
+    time.sleep(2.2)
+    mark('tone_dialog')
+    item = find(dump(), 'ملف من التليفون')
+    if item is None:
+        return False
+    tapn(item)
+    time.sleep(3.0)
+    mark('file_picker')
+    roots = find(dump(), 'Show roots', contains=True) or find(dump(), 'roots', contains=True)
+    if roots is not None:
+        tapn(roots)
+        time.sleep(1.8)
+    downloads = find(dump(), 'Downloads', contains=True) or find(dump(), 'التنزيلات', contains=True)
+    if downloads is not None:
+        tapn(downloads)
+        time.sleep(2.2)
+    f = wait_soft('calm', 10, contains=True)
+    if f is None:
+        log('the picker did not show the pushed file')
+        return False
+    tapn(f)
+    time.sleep(2.5)
+    if find(dump(), 'calm', contains=True) is None:
+        log('the picked file name is not on the app screen yet')
+        time.sleep(2.0)
+    mark('tone_file')
+    return True
+
+
 def run():
     # ---- device setup -------------------------------------------------------
     log(adb('install', '-r', APK, check=True).strip())
@@ -217,8 +263,15 @@ def run():
     chime = os.path.join(OUT, 'calm.wav')
     write_chime(chime)
     adb('push', chime, '/sdcard/Download/calm.wav', check=False)
+    mp3 = os.path.join(OUT, 'calm.mp3')
+    if sp.run(['ffmpeg', '-y', '-v', 'error', '-i', chime, '-c:a', 'libmp3lame',
+               '-q:a', '4', mp3]).returncode == 0:
+        adb('push', mp3, '/sdcard/Download/calm.mp3', check=False)
     sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE '
        '-d file:///sdcard/Download/calm.wav', check=False)
+    sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE '
+       '-d file:///sdcard/Download/calm.mp3', check=False)
+    log('pushed the tone file: ' + sh('ls -l /sdcard/Download/', check=False).strip().replace('\n', ' | '))
     time.sleep(1.5)
 
     sh('am start -n ' + ACT, check=False)
@@ -251,54 +304,38 @@ def run():
     time.sleep(1.8)
     mark('armed_card')
 
-    swipe_up()
-    time.sleep(0.9)
-
     # ---- ringtone: a track from the phone ----------------------------------
-    tapn(scroll_to('تغيير'))
-    time.sleep(2.2)
-    mark('tone_dialog')
-    picked = False
-    item = find(dump(), 'ملف من التليفون')
-    if item is not None:
-        tapn(item)
-        time.sleep(3.0)
-        mark('file_picker')
-        drawer = find(dump(), 'Downloads', contains=True) or find(dump(), 'التنزيلات', contains=True)
-        if drawer is not None:
-            tapn(drawer)
-            time.sleep(2.2)
-        f = wait_soft('calm.wav', 10)
-        if f is not None:
-            tapn(f)
-            time.sleep(2.2)
-            picked = True
-            mark('tone_file')
-        else:
-            log('the picker did not show the pushed file')
-            sh('input keyevent 4', check=False)
-            time.sleep(1.2)
-            mark('file_picker_failed')
-    if not picked:
-        tapn(scroll_to('تغيير'))
-        time.sleep(1.8)
+    ok = False
+    try:
+        ok = pick_tone_from_phone()
+    except Exception:
+        log('the phone-file route failed:\n' + traceback.format_exc())
+    if not ok:
+        mark('file_picker_failed')
+        sh('input keyevent 4', check=False)
+        time.sleep(1.0)
+        back_to_app()
+        tapn(scroll_down_to('تغيير'))
+        time.sleep(2.0)
         items = [n for n in dump().iter('node')
                  if (n.get('resource-id') or '') == 'android:id/text1']
         if not items:
             raise RuntimeError('ringtone dialog is empty')
         tapn(items[0])
-        time.sleep(1.6)
+        time.sleep(2.0)
         mark('tone_system')
+    log('ringtone now: ' + ' | '.join(
+        (n.get('text') or '') for n in dump().iter('node') if (n.get('text') or '').strip())[:200])
 
     # ---- the alarm, ringing over the lock screen ---------------------------
-    tapn(scroll_to('جرّب'))
+    tapn(scroll_down_to('جرّب'))
     time.sleep(1.3)
     mark('try_toast')
     sh('input keyevent 26', check=False)
     time.sleep(1.0)
     mark('screen_off')
     wait('حل المسألة عشا', 70, contains=True)
-    time.sleep(2.2)
+    time.sleep(2.5)
     mark('alarm_up')
     sh('input keyevent 224', check=False)
     time.sleep(0.8)
