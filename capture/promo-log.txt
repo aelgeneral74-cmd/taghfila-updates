@@ -1,54 +1,50 @@
-T+   5.27  Performing Streamed Install
+T+   5.47  Performing Streamed Install
 Success
-T+   9.93  wm size: Physical size: 1080x2400 Override size: 1080x1920
-T+  10.45  no ffmpeg on the runner, the wav alone will have to do
-T+  11.14  pushed the tone file: total 132 | -rw-rw---- 1 u0_a173 media_rw 127934 2026-12-14 06:06 calm.wav
-T+  19.40  screen recording started
-T+  22.20  beat main
+T+  10.21  wm size: Physical size: 1080x2400 Override size: 1080x1920
+T+  11.15  no ffmpeg on the runner, the wav alone will have to do
+T+  12.56  pushed the tone file: total 132 | -rw-rw---- 1 u0_a178 media_rw 127934 2026-12-14 06:12 calm.wav
+T+  20.17  screen recording started
+T+  22.97  beat main
 MARKJSON {"name": "main", "t": 2.8}
-T+  25.00  tap 'ساعة +' at 891,688
-T+  28.66  tap 'ساعة +' at 891,688
-T+  32.14  tap 'دقيقة +' at 888,826
-T+  33.24  beat bedtime_edited
+T+  25.52  tap 'ساعة +' at 891,688
+T+  29.30  tap 'ساعة +' at 891,688
+T+  32.90  tap 'دقيقة +' at 888,826
+T+  34.00  beat bedtime_edited
 MARKJSON {"name": "bedtime_edited", "t": 13.83}
-T+  35.49  tap 'بعد نص ساعة' at 243,963
-T+  38.29  beat options
-MARKJSON {"name": "options", "t": 18.89}
-T+  41.95  tap '6 دورات' at 540,404
-T+  43.35  beat armed
-MARKJSON {"name": "armed", "t": 23.95}
-T+  46.27  beat armed_card
-MARKJSON {"name": "armed_card", "t": 26.87}
-T+  49.61  tap 'تغيير' at 909,866
-T+  51.81  beat tone_dialog
-MARKJSON {"name": "tone_dialog", "t": 32.4}
-T+  54.56  tap 'ملف من التليفون' at 540,1806
-T+  57.57  beat file_picker
-MARKJSON {"name": "file_picker", "t": 38.17}
-T+  70.10  tap 'Show roots' at 73,165
-T+  74.20  tap 'Downloads' at 441,616
-T+  78.93  tap 'Preview the file calm.wav' at 466,712
-T+  86.20  beat tone_file
-MARKJSON {"name": "tone_file", "t": 66.8}
-T+  88.67  ringtone now: تغفيلة | المنبه اللي يصحّيك في آخر دورة نوم | هتنام الساعة | 6:36 ص | ساعة + | الساعة 6 ص | ساعة - | دقيقة + | الدقيقة 36 | دقيقة - | بعد 10 دقايق | بعد ربع ساعة | بعد نص ساعة | احسب أوقات الصحيان | ا
-T+ 106.94  tap 'جرّب' at 734,1059
-T+ 108.24  beat try_toast
-MARKJSON {"name": "try_toast", "t": 88.84}
-T+ 109.27  beat screen_off
-MARKJSON {"name": "screen_off", "t": 89.87}
-T+ 116.83  beat alarm_up
-MARKJSON {"name": "alarm_up", "t": 97.43}
-T+ 119.93  mission 76 - 43 = ? (answer 33)
-T+ 122.07  tap 'الإجابة' at 540,1105
-T+ 128.83  tap 'تأكيد' at 540,1295
-T+ 131.63  beat wrong_answer
-MARKJSON {"name": "wrong_answer", "t": 112.23}
-T+ 134.03  second mission 42 + 64 = ? (answer 106)
-T+ 136.13  tap 'الإجابة' at 540,1105
-T+ 140.80  tap 'تأكيد' at 540,1295
-T+ 144.00  beat solved
-MARKJSON {"name": "solved", "t": 124.6}
-T+ 156.50  beat end
-MARKJSON {"name": "end", "t": 137.09}
-T+ 158.68  recording pulled: /home/runner/work/taghfila-updates/taghfila-updates/out/promo.mp4
-T+ 158.68  DONE
+T+  36.27  tap 'بعد نص ساعة' at 243,963
+T+  39.07  beat options
+MARKJSON {"name": "options", "t": 18.9}
+T+  42.89  tap '6 دورات' at 540,404
+T+  44.29  beat armed
+MARKJSON {"name": "armed", "t": 24.11}
+T+  47.23  beat armed_card
+MARKJSON {"name": "armed_card", "t": 27.05}
+T+  47.23  picking a tone from the list, not through the file picker
+T+  47.23  beat file_picker_failed
+MARKJSON {"name": "file_picker_failed", "t": 27.05}
+T+  67.32  tap 'تغيير' at 909,1149
+T+  72.03  tap 'Argon' at 540,348
+T+  74.03  beat tone_system
+MARKJSON {"name": "tone_system", "t": 53.85}
+T+  76.37  ringtone now: دقيقة + | الدقيقة 43 | دقيقة - | بعد 10 دقايق | بعد ربع ساعة | بعد نص ساعة | احسب أوقات الصحيان | المنبه مفعّل | هيرن 3:57 م · بعد 9 س و 43 د | إلغاء المنبه | نغمة المنبه | Argon | تغيير | جرّب | عشان
+T+  95.00  tap 'جرّب' at 734,1230
+T+  96.30  beat try_toast
+MARKJSON {"name": "try_toast", "t": 76.13}
+T+  97.40  beat screen_off
+MARKJSON {"name": "screen_off", "t": 77.23}
+T+ 105.08  beat alarm_up
+MARKJSON {"name": "alarm_up", "t": 84.91}
+T+ 107.97  mission 93 - 21 = ? (answer 72)
+T+ 110.26  tap 'الإجابة' at 540,1105
+T+ 117.96  tap 'تأكيد' at 540,1295
+T+ 120.76  beat wrong_answer
+MARKJSON {"name": "wrong_answer", "t": 100.58}
+T+ 122.88  second mission 78 + 39 = ? (answer 117)
+T+ 125.11  tap 'الإجابة' at 540,1105
+T+ 130.45  tap 'تأكيد' at 540,1295
+T+ 133.65  beat solved
+MARKJSON {"name": "solved", "t": 113.48}
+T+ 146.56  beat end
+MARKJSON {"name": "end", "t": 126.39}
+T+ 148.76  recording pulled: /home/runner/work/taghfila-updates/taghfila-updates/out/promo.mp4
+T+ 148.76  DONE
