@@ -239,28 +239,29 @@ def main():
     result('ladder on open with no bedtime set: ' + ' | '.join(ladder))
 
     tap_scrolled('غفوة 20 دقيقة')
-    time.sleep(1.5)
-    node('المنبه مفعّل')
+    time.sleep(2.0)
+    scroll_to('المنبه مفعّل')
     nap = shell('dumpsys alarm | grep -i taghfila', check=False)
     assert 'taghfila' in nap.lower(), nap
     result('the 20 minute nap arms: ' + nap.strip().splitlines()[0][:120])
 
     tap_scrolled('دورة واحدة')
-    time.sleep(1.5)
-    node('المنبه مفعّل')
+    time.sleep(2.0)
+    scroll_to('المنبه مفعّل')
     result('one full cycle arms from the same list')
 
     scroll_top()
     tap_scrolled('+5 دقايق')
     tap_scrolled('+5 دقايق')
-    time.sleep(1.2)
+    time.sleep(1.5)
+    scroll_top()
     node('هنام بعد 20 دقيقة', timeout=20)
     shot('02b-sleep-in.png')
     result('the sleep-in path takes minutes from now: هنام بعد 20 دقيقة')
 
     tap_scrolled('غفوة 20 دقيقة')
-    time.sleep(1.2)
-    node('المنبه مفعّل')
+    time.sleep(2.0)
+    scroll_to('المنبه مفعّل')
     armed = shell('dumpsys alarm | grep -i taghfila', check=False)
     assert 'taghfila' in armed.lower(), armed
     result('alarm armed and registered with the system: ' + armed.strip().splitlines()[0][:150])
