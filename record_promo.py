@@ -246,7 +246,7 @@ def pick_tone_from_phone():
             continue
         tapn(root_node)
         time.sleep(2.4)
-        f = wait_soft('calm', 6, contains=True)
+        f = wait_soft('calm', 4, contains=True)
         if f is not None:
             tapn(f)
             time.sleep(2.5)
@@ -328,17 +328,20 @@ def run():
     if not ok:
         mark('file_picker_failed')
         sh('input keyevent 4', check=False)
-        time.sleep(1.0)
-        back_to_app()
-        tapn(scroll_down_to('تغيير'))
-        time.sleep(2.0)
-        items = [n for n in dump().iter('node')
-                 if (n.get('resource-id') or '') == 'android:id/text1']
-        if not items:
-            raise RuntimeError('ringtone dialog is empty')
-        tapn(items[0])
-        time.sleep(2.0)
-        mark('tone_system')
+        time.sleep(0.8)
+        try:
+            back_to_app()
+            tapn(scroll_down_to('تغيير'))
+            time.sleep(2.0)
+            items = [n for n in dump().iter('node')
+                     if (n.get('resource-id') or '') == 'android:id/text1']
+            if not items:
+                raise RuntimeError('ringtone dialog is empty')
+            tapn(items[0])
+            time.sleep(2.0)
+            mark('tone_system')
+        except Exception:
+            log('the system tone fallback failed too, carrying on:\n' + traceback.format_exc())
     log('ringtone now: ' + ' | '.join(
         (n.get('text') or '') for n in dump().iter('node') if (n.get('text') or '').strip())[:200])
 
