@@ -359,12 +359,8 @@ def run():
         (n.get('text') or '') for n in dump().iter('node') if (n.get('text') or '').strip())[:200])
 
     # ---- the alarm, ringing over the lock screen ---------------------------
-    try:
-        tapn(scroll_down_to('جرّب', tries=5))
-    except Exception:
-        log('could not reach the try button, restarting the app:\n' + traceback.format_exc())
-        back_to_app()
-        tapn(scroll_down_to('جرّب', tries=6))
+    back_to_app()
+    tapn(scroll_down_to('جرّب', tries=8))
     time.sleep(1.3)
     mark('try_toast')
     sh('input keyevent 26', check=False)
