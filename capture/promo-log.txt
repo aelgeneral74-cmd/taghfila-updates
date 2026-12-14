@@ -1,71 +1,36 @@
-T+   2.48  Performing Streamed Install
+T+   2.43  Performing Streamed Install
 Success
-T+   7.04  wm size: Physical size: 1080x2400 Override size: 1080x1920
-T+   7.34  FAILED
+T+   6.23  wm size: Physical size: 1080x2400 Override size: 1080x1920
+T+   6.53  no ffmpeg on the runner, the wav alone will have to do
+T+   7.36  pushed the tone file: total 132 | -rw-rw---- 1 u0_a170 media_rw 127934 2026-12-14 05:32 calm.wav
+T+  14.76  screen recording started
+T+  17.56  beat main
+T+  20.37  tap 'ساعة +' at 891,688
+T+  24.22  tap 'ساعة +' at 891,688
+T+  27.64  tap 'دقيقة +' at 888,826
+T+  28.74  beat bedtime_edited
+T+  31.25  tap 'بعد نص ساعة' at 243,963
+T+  34.05  beat options
+T+  37.88  tap '6 دورات' at 540,404
+T+  39.28  beat armed
+T+  42.21  beat armed_card
+T+  44.41  tap 'تغيير' at 909,1157
+T+  46.62  beat tone_dialog
+T+  48.97  tap 'ملف من التليفون' at 540,1806
+T+  51.98  beat file_picker
+T+  58.92  tap 'Show roots' at 73,165
+T+  83.68  the picker did not show the pushed file
+T+  83.68  beat file_picker_failed
+T+ 124.01  FAILED
 Traceback (most recent call last):
-  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 370, in <module>
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 373, in <module>
     run()
     ~~~^^
-  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 267, in run
-    if sp.run(['ffmpeg', '-y', '-v', 'error', '-i', chime, '-c:a', 'libmp3lame',
-       ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-               '-q:a', '4', mp3]).returncode == 0:
-               ^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/subprocess.py", line 555, in run
-    with Popen(*popenargs, **kwargs) as process:
-         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/subprocess.py", line 1039, in __init__
-    self._execute_child(args, executable, preexec_fn, close_fds,
-    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-                        pass_fds, cwd, env,
-                        ^^^^^^^^^^^^^^^^^^^
-    ...<5 lines>...
-                        gid, gids, uid, umask,
-                        ^^^^^^^^^^^^^^^^^^^^^^
-                        start_new_session, process_group)
-                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/subprocess.py", line 1990, in _execute_child
-    raise child_exception_type(errno_num, err_msg, err_filename)
-FileNotFoundError: [Errno 2] No such file or directory: 'ffmpeg'
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 321, in run
+    tapn(scroll_down_to('تغيير'))
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 144, in scroll_down_to
+    raise RuntimeError('UI never showed after scrolling: ' + needle)
+RuntimeError: UI never showed after scrolling: تغيير
 
-T+   9.81  could not stop the recorder:
-Traceback (most recent call last):
-  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 370, in <module>
-    run()
-    ~~~^^
-  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 267, in run
-    if sp.run(['ffmpeg', '-y', '-v', 'error', '-i', chime, '-c:a', 'libmp3lame',
-       ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-               '-q:a', '4', mp3]).returncode == 0:
-               ^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/subprocess.py", line 555, in run
-    with Popen(*popenargs, **kwargs) as process:
-         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/subprocess.py", line 1039, in __init__
-    self._execute_child(args, executable, preexec_fn, close_fds,
-    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-                        pass_fds, cwd, env,
-                        ^^^^^^^^^^^^^^^^^^^
-    ...<5 lines>...
-                        gid, gids, uid, umask,
-                        ^^^^^^^^^^^^^^^^^^^^^^
-                        start_new_session, process_group)
-                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/subprocess.py", line 1990, in _execute_child
-    raise child_exception_type(errno_num, err_msg, err_filename)
-FileNotFoundError: [Errno 2] No such file or directory: 'ffmpeg'
-
-During handling of the above exception, another exception occurred:
-
-Traceback (most recent call last):
-  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 375, in <module>
-    rec_stop()
-    ~~~~~~~~^^
-  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 207, in rec_stop
-    adb('pull', '/sdcard/promo.mp4', os.path.join(OUT, 'promo.mp4'), check=True)
-    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 48, in adb
-    raise RuntimeError('adb ' + ' '.join(map(str, a)) + ': ' + p.stdout[-900:])
-RuntimeError: adb pull /sdcard/promo.mp4 /home/runner/work/taghfila-updates/taghfila-updates/out/promo.mp4: adb: error: failed to stat remote object '/sdcard/promo.mp4': No such file or directory
-
-
+T+ 126.42  recording pulled: /home/runner/work/taghfila-updates/taghfila-updates/out/promo.mp4
