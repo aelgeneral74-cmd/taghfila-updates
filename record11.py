@@ -301,7 +301,14 @@ def run():
     time.sleep(3.2)
     mark('main')
 
-    C = centers()
+    C = {}
+    for _ in range(5):
+        clear_anr()
+        C = centers()
+        if '\u0633\u0627\u0639\u0629 +' in C:
+            break
+        log('app not on screen yet, retrying the map')
+        time.sleep(1.8)
     log('coords: ' + ' | '.join('%s=%s' % (k, v) for k, v in C.items())[:400])
 
     def tap_lbl(lbl):
