@@ -1,38 +1,43 @@
-T+   5.63  Performing Streamed Install
+T+   3.98  Performing Streamed Install
 Success
-T+   8.86  wm size: Physical size: 1080x2400 Override size: 1080x1920
-T+   9.95  no ffmpeg on the runner, the wav alone will have to do
-T+  11.77  pushed the tone file: total 132 | -rw-rw---- 1 u0_a184 media_rw 127934 2026-12-14 05:48 calm.wav
-T+  20.10  screen recording started
-T+  22.90  beat main
-T+  25.81  tap 'ساعة +' at 891,688
-T+  28.97  tap 'ساعة +' at 891,688
-T+  32.08  tap 'دقيقة +' at 888,826
-T+  33.18  beat bedtime_edited
-T+  39.33  tap 'بعد نص ساعة' at 243,963
-T+  42.13  beat options
-T+  45.78  tap '6 دورات' at 540,404
-T+  47.18  beat armed
-T+  50.16  beat armed_card
-T+  52.74  tap 'تغيير' at 909,1144
-T+  54.94  beat tone_dialog
-T+  57.65  tap 'ملف من التليفون' at 540,1806
-T+  60.65  beat file_picker
-T+  65.12  tap 'Show roots' at 73,165
-T+  69.46  tap 'Downloads' at 441,616
-T+  74.02  tap 'Preview the file calm.wav' at 466,712
-T+  76.52  beat tone_file
-T+  79.05  ringtone now: calm.wav | 0:01 | 0:01
-T+ 107.90  FAILED
+T+   7.16  wm size: Physical size: 1080x2400 Override size: 1080x1920
+T+   7.45  no ffmpeg on the runner, the wav alone will have to do
+T+   8.27  pushed the tone file: total 132 | -rw-rw---- 1 u0_a182 media_rw 127934 2026-12-14 05:58 calm.wav
+T+ 130.60  FAILED
 Traceback (most recent call last):
-  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 388, in <module>
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 406, in <module>
     run()
     ~~~^^
-  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 349, in run
-    tapn(scroll_down_to('جرّب'))
-         ~~~~~~~~~~~~~~^^^^^^^^
-  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 152, in scroll_down_to
-    raise RuntimeError('UI never showed after scrolling: ' + needle)
-RuntimeError: UI never showed after scrolling: جرّب
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 306, in run
+    wait('هتنام الساعة', 120)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 116, in wait
+    raise RuntimeError('UI never showed: ' + needle)
+RuntimeError: UI never showed: هتنام الساعة
 
-T+ 110.11  recording pulled: /home/runner/work/taghfila-updates/taghfila-updates/out/promo.mp4
+T+ 132.62  could not stop the recorder:
+Traceback (most recent call last):
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 406, in <module>
+    run()
+    ~~~^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 306, in run
+    wait('هتنام الساعة', 120)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 116, in wait
+    raise RuntimeError('UI never showed: ' + needle)
+RuntimeError: UI never showed: هتنام الساعة
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 411, in <module>
+    rec_stop()
+    ~~~~~~~~^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 221, in rec_stop
+    adb('pull', '/sdcard/promo.mp4', os.path.join(OUT, 'promo.mp4'), check=True)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 51, in adb
+    raise RuntimeError('adb ' + ' '.join(map(str, a)) + ': ' + p.stdout[-900:])
+RuntimeError: adb pull /sdcard/promo.mp4 /home/runner/work/taghfila-updates/taghfila-updates/out/promo.mp4: adb: error: failed to stat remote object '/sdcard/promo.mp4': No such file or directory
+
+
