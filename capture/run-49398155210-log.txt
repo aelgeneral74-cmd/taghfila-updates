@@ -1,0 +1,24 @@
+T+   5.36  Performing Streamed Install
+Success
+T+   5.86  versionName: versionName=1.1
+T+   6.03  versionCode: versionCode=2 minSdk=24 targetSdk=34
+T+  26.19  tap 'Wait' at 540,1106
+T+  33.69  tap 'Wait' at 540,1106
+T+  39.56  TEXTS main-pre: تغفيلة | المنبه اللي يصحّيك في آخر دورة نوم | هتنام الساعة | 9:35 م | ساعة + | الساعة 9 م | ساعة - | دقيقة + | الدقيقة 35 | دقيقة - | بعد 10 دقايق | بعد ربع ساعة | بعد نص ساعة | -5 دقايق | هنام بعد 10 دقيقة | +5 دقايق | احسب أوقات الصحيان | أوقات الصحيان | من دلوقتي: الغفوة الأول، وبعدها كل دورة نوم على حدة | غفوة 20 دقيقة | تصحى 9:55 م | نومة قصيرة · تصحى قبل ما تدخل في دورة · بعد 20 د
+T+  39.59  screen recording started
+T+  42.79  beat main
+MARKJSON {"name": "main", "t": 3.2}
+T+  45.00  coords: Pixel Launcher isn't responding=(540, 846) | Close app=(540, 980) | Wait=(540, 1106)
+T+  45.00  FAILED
+Traceback (most recent call last):
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record11.py", line 453, in <module>
+    run()
+    ~~~^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record11.py", line 321, in run
+    tap_lbl('\u0633\u0627\u0639\u0629 +'); time.sleep(0.9)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record11.py", line 315, in tap_lbl
+    raise RuntimeError('no coordinates for ' + lbl)
+RuntimeError: no coordinates for ساعة +
+
+T+  52.30  recording pulled: /home/runner/work/taghfila-updates/taghfila-updates/out/promo.mp4
