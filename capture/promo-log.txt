@@ -1,0 +1,33 @@
+T+   2.38  Performing Streamed Install
+Success
+T+   6.40  wm size: Physical size: 1080x2400 Override size: 1080x1920
+T+  14.97  screen recording started
+T+  17.77  beat main
+T+  20.38  tap 'ساعة +' at 891,688
+T+  23.96  tap 'ساعة +' at 891,688
+T+  27.39  tap 'دقيقة +' at 888,826
+T+  28.49  beat bedtime_edited
+T+  30.73  tap 'بعد نص ساعة' at 243,963
+T+  33.53  beat options
+T+  37.26  tap '6 دورات' at 540,404
+T+  38.66  beat armed
+T+  41.52  beat armed_card
+T+  60.59  tap 'تغيير' at 909,1013
+T+  62.79  beat tone_dialog
+T+  65.32  tap 'ملف من التليفون' at 540,1806
+T+  68.32  beat file_picker
+T+  84.25  the picker did not show the pushed file
+T+  85.48  beat file_picker_failed
+T+ 143.12  FAILED
+Traceback (most recent call last):
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 333, in <module>
+    run()
+    ~~~^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 283, in run
+    tapn(scroll_to('تغيير'))
+         ~~~~~~~~~^^^^^^^^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 136, in scroll_to
+    raise RuntimeError('UI never showed after scrolling: ' + needle)
+RuntimeError: UI never showed after scrolling: تغيير
+
+T+ 145.34  recording pulled: /home/runner/work/taghfila-updates/taghfila-updates/out/promo.mp4
