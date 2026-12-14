@@ -1,0 +1,14 @@
+T+   2.74  Performing Streamed Install
+Success
+T+   2.84  versionName: versionName=1.1
+T+   2.97  versionCode: versionCode=2 minSdk=24 targetSdk=34
+T+   5.61  FAILED
+Traceback (most recent call last):
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record11.py", line 307, in <module>
+    run()
+    ~~~^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record11.py", line 168, in run
+    write_chime(chime)
+    ^^^^^^^^^^^
+NameError: name 'write_chime' is not defined
+
