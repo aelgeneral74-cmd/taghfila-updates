@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'record/**'
+      - 'record_promo.py'
       - '.github/workflows/record.yml'
   workflow_dispatch: {}
 permissions:
@@ -47,4 +48,4 @@ jobs:
           git pull --rebase --autostash || true
           git push || true
 
-# rerun 2
+# rerun 3
