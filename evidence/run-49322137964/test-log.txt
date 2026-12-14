@@ -1,0 +1,3 @@
+RESULT install of incoming/taghfila.apk: Success
+RESULT main screen opens with the bedtime card
+RESULT FAILED: ['3 دورات', '4 دورات', '5 دورات', '6 دورات', '7 دورات', '8 دورات']
