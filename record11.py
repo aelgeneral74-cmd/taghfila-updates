@@ -137,6 +137,100 @@ def scroll_top(n=7):
     for _ in range(n):
         swipe_down()
 
+
+def on_screen(n):
+    x, y = center(n)
+    return int(H * 0.10) < y < int(H * 0.88) and 0 < x < W
+
+
+def scroll_down_to(needle, tries=8, contains=False):
+    """Walk down the page for the node; if it is above us, restart from the top."""
+    for _ in range(tries):
+        n = find(dump(), needle, contains)
+        if n is not None and on_screen(n):
+            return n
+        swipe_up()
+    scroll_top()
+    for _ in range(tries):
+        n = find(dump(), needle, contains)
+        if n is not None and on_screen(n):
+            return n
+        swipe_up()
+    raise RuntimeError('UI never showed after scrolling: ' + needle)
+
+
+def write_chime(path):
+    """A short soft two-note chime, so the tone picker has a real file to pick."""
+    rate = 44100
+    frames = bytearray()
+    for freq, dur in ((784, 0.55), (1046, 0.9)):
+        n = int(rate * dur)
+        for i in range(n):
+            env = min(1.0, i / (rate * 0.02)) * min(1.0, (n - i) / (rate * 0.25))
+            v = 0.32 * env * (0.7 * math.sin(2 * math.pi * freq * i / rate)
+                              + 0.3 * math.sin(2 * math.pi * freq * 2 * i / rate))
+            frames += struct.pack('<h', int(v * 32767))
+    with wave.open(path, 'wb') as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(bytes(frames))
+
+
+def equation_answer(text):
+    m = re.search(r'(\d+)\s*([+\-\u2212])\s*(\d+)', text)
+    if not m:
+        raise RuntimeError('no equation on screen: ' + repr(text))
+    a, op, b = int(m.group(1)), m.group(2), int(m.group(3))
+    return a + b if op == '+' else a - b
+
+
+def type_answer(value):
+    field = by_id(dump(), 'answer')
+    if field is None:
+        raise RuntimeError('answer field missing')
+    tapn(field)
+    time.sleep(0.6)
+    sh('input keyevent 123')
+    for _ in range(8):
+        sh('input keyevent 67')
+    sh('input text ' + str(value))
+    time.sleep(0.7)
+    sh('input keyevent 4')
+    time.sleep(0.9)
+
+
+def rec_start():
+    global REC0, REC
+    sh('rm -f /sdcard/promo.mp4', check=False)
+    REC = sp.Popen(['adb', 'shell', 'screenrecord', '--size', '%dx%d' % (W, H),
+                    '--bit-rate', '16000000', '--time-limit', '170', '/sdcard/promo.mp4'],
+                   stdout=sp.DEVNULL, stderr=sp.DEVNULL)
+    REC0 = time.monotonic()
+    log('screen recording started')
+
+
+def rec_stop():
+    sh('pkill -INT screenrecord', check=False)
+    try:
+        if REC is not None:
+            REC.wait(timeout=30)
+    except Exception:
+        pass
+    time.sleep(2)
+    adb('pull', '/sdcard/promo.mp4', os.path.join(OUT, 'promo.mp4'), check=True)
+    log('recording pulled: ' + os.path.join(OUT, 'promo.mp4'))
+
+
+def back_to_app():
+    """Recover to a known state: the main screen, scrolled to the top."""
+    sh('am force-stop ' + PKG, check=False)
+    time.sleep(1.0)
+    sh('am start -n ' + ACT, check=False)
+    time.sleep(3.0)
+    scroll_top()
+
+
 def texts():
     out = []
     for n in dump().iter('node'):
