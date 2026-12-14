@@ -1,0 +1,50 @@
+name: recon 1.1
+on:
+  push:
+    paths:
+      - 'recon11.py'
+      - '.github/workflows/recon11.yml'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  recon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free space for the emulator
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+          df -h .
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Recon the real app on Android 14
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          profile: pixel_6
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: true
+          emulator-boot-timeout: 420
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -memory 3072
+          disable-animations: true
+          script: APK=taghfila.apk python3 recon11.py
+      - name: Keep the recon
+        if: always()
+        run: |
+          mkdir -p capture
+          cp -v out/recon-log.txt capture/recon-${GITHUB_RUN_ID}.txt || true
+          mkdir -p capture/recon-${GITHUB_RUN_ID}
+          cp -v out/dump-*.xml capture/recon-${GITHUB_RUN_ID}/ || true
+          cp -v out/shots/*.png capture/recon-${GITHUB_RUN_ID}/ || true
+          git config user.name taghfila-build
+          git config user.email build@taghfila.local
+          git add capture || true
+          git diff --cached --quiet || git commit -m "recon ${GITHUB_RUN_ID}"
+          git pull --rebase --autostash || true
+          git push || true
