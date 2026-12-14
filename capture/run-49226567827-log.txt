@@ -1,0 +1,64 @@
+T+   2.40  Performing Streamed Install
+Success
+T+   5.80  wm size: Physical size: 1080x2400 Override size: 1080x1920
+T+   6.14  no ffmpeg on the runner, the wav alone will have to do
+T+   6.49  pushed the tone file: total 132 | -rw-rw---- 1 u0_a185 media_rw 127934 2026-12-14 06:25 calm.wav
+T+  85.47  the main screen did not come up, starting the app again
+T+ 165.36  FAILED
+Traceback (most recent call last):
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 307, in run
+    wait('هتنام الساعة', 75)
+    ~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 116, in wait
+    raise RuntimeError('UI never showed: ' + needle)
+RuntimeError: UI never showed: هتنام الساعة
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 414, in <module>
+    run()
+    ~~~^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 312, in run
+    wait('هتنام الساعة', 75)
+    ~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 116, in wait
+    raise RuntimeError('UI never showed: ' + needle)
+RuntimeError: UI never showed: هتنام الساعة
+
+T+ 167.39  could not stop the recorder:
+Traceback (most recent call last):
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 307, in run
+    wait('هتنام الساعة', 75)
+    ~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 116, in wait
+    raise RuntimeError('UI never showed: ' + needle)
+RuntimeError: UI never showed: هتنام الساعة
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 414, in <module>
+    run()
+    ~~~^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 312, in run
+    wait('هتنام الساعة', 75)
+    ~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 116, in wait
+    raise RuntimeError('UI never showed: ' + needle)
+RuntimeError: UI never showed: هتنام الساعة
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 419, in <module>
+    rec_stop()
+    ~~~~~~~~^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 221, in rec_stop
+    adb('pull', '/sdcard/promo.mp4', os.path.join(OUT, 'promo.mp4'), check=True)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 51, in adb
+    raise RuntimeError('adb ' + ' '.join(map(str, a)) + ': ' + p.stdout[-900:])
+RuntimeError: adb pull /sdcard/promo.mp4 /home/runner/work/taghfila-updates/taghfila-updates/out/promo.mp4: adb: error: failed to stat remote object '/sdcard/promo.mp4': No such file or directory
+
+
