@@ -1,0 +1,14 @@
+T+   4.45  Performing Streamed Install
+Success
+T+   5.12  versionName: versionName=1.1
+T+   5.25  versionCode: versionCode=2 minSdk=24 targetSdk=34
+T+  19.40  FAILED
+Traceback (most recent call last):
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record11.py", line 401, in <module>
+    run()
+    ~~~^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record11.py", line 270, in run
+    clear_anr()
+    ^^^^^^^^^
+NameError: name 'clear_anr' is not defined
+
