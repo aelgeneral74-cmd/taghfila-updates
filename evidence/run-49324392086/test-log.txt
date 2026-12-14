@@ -1,0 +1,4 @@
+RESULT install of incoming/taghfila.apk: Success
+RESULT main screen opens with the bedtime card
+RESULT ladder on open with no bedtime set: غفوة 20 دقيقة | دورة واحدة | دورتين | 3 دورات | 4 دورات | 5 دورات | 6 دورات | 7 دورات | 8 دورات
+RESULT FAILED: UI node absent: المنبه مفعّل
