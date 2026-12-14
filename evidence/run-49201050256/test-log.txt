@@ -1,0 +1,17 @@
+RESULT install of incoming/taghfila.apk: Success
+RESULT main screen opens with the bedtime card
+RESULT three sleep-cycle options: 6 دورات | 5 دورات | 4 دورات
+RESULT alarm armed and registered with the system: RTC_WAKEUP #28: Alarm{35a32b type 0 origWhen 1797250500000 whenElapsed 33848216 com.taghfila.alarm}
+RESULT ringtone list opens with 13 entries: Argon | Barium | BeeBeep Alarm | Beep-Beep-Beep Alarm | Buzzer Alarm | Carbon | Cesium | Helium | Krypton | Neon | Neptunium | Osmium | ملف من التليفون
+RESULT tone picked and shown: Argon
+RESULT alarm screen up, foreground service running (3), audio playing on the alarm stream
+RESULT mission on screen: 79 + 73 = ? (answer 152)
+RESULT wrong answer keeps it ringing (AlarmService count 1) for 79 + 73 = ?
+RESULT a new mission replaces it: 19 + 52 = ? (answer 71)
+RESULT right answer stops it, service count 0, focus mCurrentFocus=Window{867b8ff u0 ImmersiveModeConfirmation}   mCurrentFocus=Window{7e073a5 u0 com.google.android.apps.nex
+RESULT permission rows: الإشعارات=مفعّل | المنبه الدقيق=مفعّل | الشاشة الكاملة=مفعّل | البطارية=مقفول
+RESULT screen switched off, alarm fired, focused window: mCurrentFocus=Window{867b8ff u0 ImmersiveModeConfirmation}   mCurrentFocus=Window{ecbb25e u0 com.taghfila.alarm/com.taghfila.alarm.AlarmActivity}
+RESULT alarm screen came up with the screen off (full screen intent allowed)
+RESULT lock-screen alarm dismissed with the right answer
+RESULT the armed alarm is still registered after the test rings
+RESULT all steps done

@@ -4,5 +4,7 @@
   "size": 29170,
   "sha256": "a5191d19781b585457b2712cdcb6f1c56705ec7dfd2d798c4c68144f8479ca7f",
   "apk": "https://raw.githubusercontent.com/aelgeneral74-cmd/taghfila-updates/main/taghfila.apk",
+  "verifiedOn": "Android 14 emulator, pixel_6, run 49201050256",
+  "verifiedAt": "2026-12-14T02:55:07Z",
   "notes": "أول نسخة: تحدد نومك بالساعة والدقيقة أو بزرار سريع، يجيبلك أوقات الصحيان على دورات النوم وتختار، يرن في ميعاده بنغمة تختارها أو ملف من تليفونك، والشاشة بتنوّر فوق القفل والصوت بيرن حتى على الصامت. المنبه مايقفش غير لما تحل مسألة جمع أو طرح صح."
 }
