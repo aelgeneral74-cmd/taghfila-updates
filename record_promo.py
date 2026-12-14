@@ -70,9 +70,17 @@ def _matches(n, needle, contains):
     return False
 
 
+def _on_screen_bounds(n):
+    try:
+        x1, y1, x2, y2 = map(int, re.findall(r'-?\d+', n.get('bounds', '')))
+    except Exception:
+        return False
+    return (x2 - x1) > 1 and (y2 - y1) > 1 and y1 < H and y2 > 0 and x1 < W and x2 > 0
+
+
 def find(root, needle, contains=False):
     for n in root.iter('node'):
-        if _matches(n, needle, contains):
+        if _matches(n, needle, contains) and _on_screen_bounds(n):
             return n
     return None
 
@@ -210,8 +218,10 @@ def rec_stop():
 
 def back_to_app():
     """Recover to a known state: the main screen, scrolled to the top."""
+    sh('am force-stop ' + PKG, check=False)
+    time.sleep(1.0)
     sh('am start -n ' + ACT, check=False)
-    time.sleep(2.5)
+    time.sleep(3.0)
     scroll_top()
 
 
@@ -230,20 +240,20 @@ def pick_tone_from_phone():
     if roots is not None:
         tapn(roots)
         time.sleep(1.8)
-    downloads = find(dump(), 'Downloads', contains=True) or find(dump(), 'التنزيلات', contains=True)
-    if downloads is not None:
-        tapn(downloads)
-        time.sleep(2.2)
-    f = wait_soft('calm', 10, contains=True)
-    if f is None:
-        log('the picker did not show the pushed file')
-        return False
-    tapn(f)
-    time.sleep(2.5)
-    if find(dump(), 'calm', contains=True) is None:
-        log('the picked file name is not on the app screen yet')
-        time.sleep(2.0)
-    mark('tone_file')
+    for root_name in ('Downloads', 'التنزيلات', 'Audio'):
+        root_node = find(dump(), root_name, contains=False)
+        if root_node is None:
+            continue
+        tapn(root_node)
+        time.sleep(2.4)
+        f = wait_soft('calm', 6, contains=True)
+        if f is not None:
+            tapn(f)
+            time.sleep(2.5)
+            mark('tone_file')
+            return True
+    log('the picker did not show the pushed file')
+    return False
     return True
 
 
@@ -270,8 +280,10 @@ def run():
             adb('push', mp3, '/sdcard/Download/calm.mp3', check=False)
     except FileNotFoundError:
         log('no ffmpeg on the runner, the wav alone will have to do')
+    sh('cp /system/media/audio/ringtones/*.ogg /sdcard/Download/ 2>/dev/null; true', check=False)
     sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE '
        '-d file:///sdcard/Download/calm.wav', check=False)
+    sh('cp /system/media/audio/ringtones/*.ogg /sdcard/Download/ 2>/dev/null; true', check=False)
     sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE '
        '-d file:///sdcard/Download/calm.mp3', check=False)
     log('pushed the tone file: ' + sh('ls -l /sdcard/Download/', check=False).strip().replace('\n', ' | '))
