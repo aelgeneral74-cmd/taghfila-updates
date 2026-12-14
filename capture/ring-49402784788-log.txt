@@ -1,0 +1,23 @@
+T+   3.63  Performing Streamed Install
+Success
+T+   4.51  versionName: versionName=1.1
+T+  22.89  screen recording started
+T+  49.82  tap 'جرّب' at 734,1254
+T+  51.12  beat try_toast
+MARKJSON {"name": "try_toast", "t": 28.23}
+T+  53.49  TEXTS try_toast: 7 دورات | تصحى 8:28 ص | دورة كاملة · 10 س و 30 د نوم · بعد 10 س و 30 د | 8 دورات | تصحى 9:58 ص | دورة كاملة · 12 س نوم · بعد 12 س | المنبه مش متظبط | اختار وقت من الأوقات اللي فوق | إلغاء المنبه | نغمة المنبه | الافتراضية | تغيير | جرّب | عشان المنبه يرن في ميعاده | الإشعارات | مفعّل | افتح الإشعارات | المنبه الدقيق | مفعّل | افتح المنبه الدقيق | الشاشة الكاملة | مفعّل | افتح الشاشة الكاملة
+T+  54.59  beat screen_off
+MARKJSON {"name": "screen_off", "t": 31.7}
+T+ 126.84  FAILED
+Traceback (most recent call last):
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record11d.py", line 334, in <module>
+    run()
+    ~~~^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record11d.py", line 302, in run
+    wait('\u062d\u0644 \u0627\u0644\u0645\u0633\u0623\u0644\u0629', 70, contains=True)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record11d.py", line 116, in wait
+    raise RuntimeError('UI never showed: ' + needle)
+RuntimeError: UI never showed: حل المسألة
+
+T+ 128.99  recording pulled: /home/runner/work/taghfila-updates/taghfila-updates/out/promo.mp4
