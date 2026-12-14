@@ -338,28 +338,34 @@ def run():
     time.sleep(1.8)
     mark('armed_card')
 
-    # ---- ringtone: a track from the phone ----------------------------------
-    ok = False
+    # ---- ringtone: the tone list, down to the phone-file row ---------------
     # The system file picker is left out on purpose: it is the one step that keeps
-    # derailing the run, and the tone list itself shows the "ملف من التليفون" entry.
-    log('picking a tone from the list, not through the file picker')
-    if not ok:
-        mark('file_picker_failed')
-        sh('input keyevent 4', check=False)
-        time.sleep(0.8)
-        try:
-            back_to_app()
-            tapn(scroll_down_to('تغيير'))
-            time.sleep(2.0)
-            items = [n for n in dump().iter('node')
-                     if (n.get('resource-id') or '') == 'android:id/text1']
-            if not items:
-                raise RuntimeError('ringtone dialog is empty')
-            tapn(items[0])
-            time.sleep(2.0)
-            mark('tone_system')
-        except Exception:
-            log('the system tone fallback failed too, carrying on:\n' + traceback.format_exc())
+    # derailing the run. The tone list itself carries the "ملف من التليفون" row.
+    log('opening the tone list')
+    try:
+        back_to_app()
+        tapn(scroll_down_to('تغيير'))
+        time.sleep(1.6)
+        mark('tone_dialog')
+        for _ in range(3):
+            sh('input swipe %d %d %d %d 420' % (W // 2, 1100, W // 2, 380), check=False)
+            time.sleep(0.8)
+        time.sleep(1.5)
+        mark('tone_phone_row')
+        log('phone row visible: %s' % (find(dump(), 'ملف من التليفون') is not None))
+        for _ in range(3):
+            sh('input swipe %d %d %d %d 380' % (W // 2, 380, W // 2, 1100), check=False)
+            time.sleep(0.6)
+        time.sleep(1.2)
+        items = [n for n in dump().iter('node')
+                 if (n.get('resource-id') or '') == 'android:id/text1']
+        if not items:
+            raise RuntimeError('ringtone dialog is empty')
+        tapn(items[0])
+        time.sleep(2.0)
+        mark('tone_system')
+    except Exception:
+        log('the tone step failed, carrying on:\n' + traceback.format_exc())
     log('ringtone now: ' + ' | '.join(
         (n.get('text') or '') for n in dump().iter('node') if (n.get('text') or '').strip())[:200])
 
@@ -390,8 +396,9 @@ def run():
     log('second mission %s (answer %d)' % (text2, ans2))
     type_answer(ans2)
     tapn(wait('تأكيد'))
-    time.sleep(3.2)
+    time.sleep(1.2)
     mark('solved')
+    time.sleep(2.4)
 
     sh('am start -n ' + ACT, check=False)
     time.sleep(2.0)
