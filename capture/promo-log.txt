@@ -1,38 +1,38 @@
-T+   6.08  Performing Streamed Install
+T+   5.63  Performing Streamed Install
 Success
-T+   9.39  wm size: Physical size: 1080x2400 Override size: 1080x1920
-T+   9.67  no ffmpeg on the runner, the wav alone will have to do
-T+  11.34  pushed the tone file: total 132 | -rw-rw---- 1 u0_a190 media_rw 127934 2026-12-14 05:39 calm.wav
-T+  19.73  screen recording started
-T+  22.53  beat main
-T+  25.97  tap 'ساعة +' at 891,688
-T+  29.47  tap 'ساعة +' at 891,688
-T+  33.34  tap 'دقيقة +' at 888,826
-T+  34.44  beat bedtime_edited
-T+  36.81  tap 'بعد نص ساعة' at 243,963
-T+  39.61  beat options
-T+  43.65  tap '6 دورات' at 540,404
-T+  45.06  beat armed
-T+  48.07  beat armed_card
-T+  50.17  tap 'تغيير' at 909,1165
-T+  52.38  beat tone_dialog
-T+  54.74  tap 'ملف من التليفون' at 540,1806
-T+  57.74  beat file_picker
-T+  63.47  tap 'Show roots' at 73,165
-T+  68.51  tap 'Downloads' at 441,616
-T+  73.60  tap 'Preview the file calm.wav' at 466,712
-T+  76.10  beat tone_file
-T+  78.37  ringtone now: calm.wav | 0:01 | 0:01
-T+ 109.12  FAILED
+T+   8.86  wm size: Physical size: 1080x2400 Override size: 1080x1920
+T+   9.95  no ffmpeg on the runner, the wav alone will have to do
+T+  11.77  pushed the tone file: total 132 | -rw-rw---- 1 u0_a184 media_rw 127934 2026-12-14 05:48 calm.wav
+T+  20.10  screen recording started
+T+  22.90  beat main
+T+  25.81  tap 'ساعة +' at 891,688
+T+  28.97  tap 'ساعة +' at 891,688
+T+  32.08  tap 'دقيقة +' at 888,826
+T+  33.18  beat bedtime_edited
+T+  39.33  tap 'بعد نص ساعة' at 243,963
+T+  42.13  beat options
+T+  45.78  tap '6 دورات' at 540,404
+T+  47.18  beat armed
+T+  50.16  beat armed_card
+T+  52.74  tap 'تغيير' at 909,1144
+T+  54.94  beat tone_dialog
+T+  57.65  tap 'ملف من التليفون' at 540,1806
+T+  60.65  beat file_picker
+T+  65.12  tap 'Show roots' at 73,165
+T+  69.46  tap 'Downloads' at 441,616
+T+  74.02  tap 'Preview the file calm.wav' at 466,712
+T+  76.52  beat tone_file
+T+  79.05  ringtone now: calm.wav | 0:01 | 0:01
+T+ 107.90  FAILED
 Traceback (most recent call last):
-  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 385, in <module>
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 388, in <module>
     run()
     ~~~^^
-  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 346, in run
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 349, in run
     tapn(scroll_down_to('جرّب'))
          ~~~~~~~~~~~~~~^^^^^^^^
   File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 152, in scroll_down_to
     raise RuntimeError('UI never showed after scrolling: ' + needle)
 RuntimeError: UI never showed after scrolling: جرّب
 
-T+ 111.55  recording pulled: /home/runner/work/taghfila-updates/taghfila-updates/out/promo.mp4
+T+ 110.11  recording pulled: /home/runner/work/taghfila-updates/taghfila-updates/out/promo.mp4
