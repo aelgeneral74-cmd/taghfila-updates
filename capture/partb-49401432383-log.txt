@@ -1,0 +1,34 @@
+T+   4.05  Performing Streamed Install
+Success
+T+   4.34  versionName: versionName=1.1
+T+  54.86  coords: 7 دورات=(540, 107) | تصحى 8:21 ص=(540, 159) | دورة كاملة · 10 س و 30 د نوم · بعد 10 س و 30 د=(540, 229) | 8 دورات=(540, 390) | تصحى 9:51 ص=(540, 468) | دورة كاملة · 12 س نوم · بعد 12 س=(540, 538) | المنبه مش متظبط=(540, 695) | اختار وقت من الأوقات اللي فوق=(540, 749) | إلغاء المنبه=(872, 853) | نغمة المنبه=(540, 1054) | الافتراضية=(540, 1113) | تغيير=(909, 1224) | جرّب=(734, 1224) | عشان المنبه يرن في ميعاده=(540, 1427) | الإشعارات=(673, 1508) | مفعّل=(673, 1558) | افتح الإشعارات=(227, 1532) | ا
+T+  54.88  screen recording started
+T+  56.88  beat armed
+MARKJSON {"name": "armed", "t": 2.0}
+T+  56.91  tapped the tone row
+T+  59.31  beat tone_dialog
+MARKJSON {"name": "tone_dialog", "t": 4.44}
+T+  61.38  TEXTS tone_dialog: نغمة المنبه | Argon | Barium | BeeBeep Alarm | Beep-Beep-Beep Alarm | Buzzer Alarm | Carbon | Cesium | Helium | Krypton | Neon | Neptunium | Osmium | ملف من التليفون
+T+  66.71  beat tone_scrolled
+MARKJSON {"name": "tone_scrolled", "t": 11.83}
+T+  68.73  TEXTS tone_scrolled: نغمة المنبه | Barium | BeeBeep Alarm | Beep-Beep-Beep Alarm | Buzzer Alarm | Carbon | Cesium | Helium | Krypton | Neon | Neptunium | Osmium | ملف من التليفون
+T+  70.87  tap 'Barium' at 540,346
+T+  73.07  beat tone_picked
+MARKJSON {"name": "tone_picked", "t": 18.19}
+T+  85.40  beat confirmed_hold
+MARKJSON {"name": "confirmed_hold", "t": 30.52}
+T+  98.92  beat screen_off
+MARKJSON {"name": "screen_off", "t": 44.04}
+T+ 171.19  FAILED
+Traceback (most recent call last):
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record11c.py", line 404, in <module>
+    run()
+    ~~~^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record11c.py", line 372, in run
+    wait('\u062d\u0644 \u0627\u0644\u0645\u0633\u0623\u0644\u0629', 70, contains=True)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record11c.py", line 116, in wait
+    raise RuntimeError('UI never showed: ' + needle)
+RuntimeError: UI never showed: حل المسألة
+
+T+ 173.35  recording pulled: /home/runner/work/taghfila-updates/taghfila-updates/out/promo.mp4
