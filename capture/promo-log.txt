@@ -1,36 +1,38 @@
-T+   2.43  Performing Streamed Install
+T+   6.08  Performing Streamed Install
 Success
-T+   6.23  wm size: Physical size: 1080x2400 Override size: 1080x1920
-T+   6.53  no ffmpeg on the runner, the wav alone will have to do
-T+   7.36  pushed the tone file: total 132 | -rw-rw---- 1 u0_a170 media_rw 127934 2026-12-14 05:32 calm.wav
-T+  14.76  screen recording started
-T+  17.56  beat main
-T+  20.37  tap 'ساعة +' at 891,688
-T+  24.22  tap 'ساعة +' at 891,688
-T+  27.64  tap 'دقيقة +' at 888,826
-T+  28.74  beat bedtime_edited
-T+  31.25  tap 'بعد نص ساعة' at 243,963
-T+  34.05  beat options
-T+  37.88  tap '6 دورات' at 540,404
-T+  39.28  beat armed
-T+  42.21  beat armed_card
-T+  44.41  tap 'تغيير' at 909,1157
-T+  46.62  beat tone_dialog
-T+  48.97  tap 'ملف من التليفون' at 540,1806
-T+  51.98  beat file_picker
-T+  58.92  tap 'Show roots' at 73,165
-T+  83.68  the picker did not show the pushed file
-T+  83.68  beat file_picker_failed
-T+ 124.01  FAILED
+T+   9.39  wm size: Physical size: 1080x2400 Override size: 1080x1920
+T+   9.67  no ffmpeg on the runner, the wav alone will have to do
+T+  11.34  pushed the tone file: total 132 | -rw-rw---- 1 u0_a190 media_rw 127934 2026-12-14 05:39 calm.wav
+T+  19.73  screen recording started
+T+  22.53  beat main
+T+  25.97  tap 'ساعة +' at 891,688
+T+  29.47  tap 'ساعة +' at 891,688
+T+  33.34  tap 'دقيقة +' at 888,826
+T+  34.44  beat bedtime_edited
+T+  36.81  tap 'بعد نص ساعة' at 243,963
+T+  39.61  beat options
+T+  43.65  tap '6 دورات' at 540,404
+T+  45.06  beat armed
+T+  48.07  beat armed_card
+T+  50.17  tap 'تغيير' at 909,1165
+T+  52.38  beat tone_dialog
+T+  54.74  tap 'ملف من التليفون' at 540,1806
+T+  57.74  beat file_picker
+T+  63.47  tap 'Show roots' at 73,165
+T+  68.51  tap 'Downloads' at 441,616
+T+  73.60  tap 'Preview the file calm.wav' at 466,712
+T+  76.10  beat tone_file
+T+  78.37  ringtone now: calm.wav | 0:01 | 0:01
+T+ 109.12  FAILED
 Traceback (most recent call last):
-  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 373, in <module>
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 385, in <module>
     run()
     ~~~^^
-  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 321, in run
-    tapn(scroll_down_to('تغيير'))
-         ~~~~~~~~~~~~~~^^^^^^^^^
-  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 144, in scroll_down_to
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 346, in run
+    tapn(scroll_down_to('جرّب'))
+         ~~~~~~~~~~~~~~^^^^^^^^
+  File "/home/runner/work/taghfila-updates/taghfila-updates/record_promo.py", line 152, in scroll_down_to
     raise RuntimeError('UI never showed after scrolling: ' + needle)
-RuntimeError: UI never showed after scrolling: تغيير
+RuntimeError: UI never showed after scrolling: جرّب
 
-T+ 126.42  recording pulled: /home/runner/work/taghfila-updates/taghfila-updates/out/promo.mp4
+T+ 111.55  recording pulled: /home/runner/work/taghfila-updates/taghfila-updates/out/promo.mp4
