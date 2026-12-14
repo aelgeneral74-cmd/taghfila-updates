@@ -305,11 +305,16 @@ def run():
     log('coords: ' + ' | '.join('%s=%s' % (k, v) for k, v in C.items())[:400])
 
     def tap_lbl(lbl):
-        if lbl not in C:
+        pt = C.get(lbl)
+        if pt is None:
+            for k, v in C.items():
+                if k.startswith(lbl) or lbl.startswith(k):
+                    pt = v
+                    break
+        if pt is None:
             raise RuntimeError('no coordinates for ' + lbl)
-        x, y = C[lbl]
-        sh('input tap %d %d' % (x, y))
-        log('tap %r at %d,%d' % (lbl, x, y))
+        sh('input tap %d %d' % (pt[0], pt[1]))
+        log('tap %r at %d,%d' % (lbl, pt[0], pt[1]))
 
     # clock input
     for _ in range(2):
@@ -346,7 +351,16 @@ def run():
     note('nap_stepper')
 
     # the full ladder
-    tap_lbl('\u0627\u062d\u0633\u0628 \u0623\u0648\u0642\u0627\u062a \u0627\u0644\u0635\u062d\u064a\u0627\u0646')
+    try:
+        sh('input swipe %d %d %d %d 380' % (W // 2, 700, W // 2, 1650), check=False)
+        time.sleep(1.2)
+        nb = find(dump(), '\u0627\u062d\u0633\u0628', contains=True)
+        if nb is None:
+            tap_lbl('\u0627\u062d\u0633\u0628 \u0623\u0648\u0642\u0627\u062a \u0627\u0644\u0635\u062d\u064a\u0627\u0646')
+        else:
+            tapn(nb)
+    except Exception:
+        log('ladder open failed:\n' + traceback.format_exc())
     time.sleep(2.6)
     mark('ladder_top')
     note('ladder_top')
@@ -358,10 +372,13 @@ def run():
     time.sleep(0.8)
 
     # pick a rung -> confirmation card
-    for lbl in ('\u062f\u0648\u0631\u062a\u064a\u0646', '\u062f\u0648\u0631\u0629 \u0648\u0627\u062d\u062f\u0629'):
-        n = find(dump(), lbl)
-        if n is not None:
-            tapn(n); time.sleep(2.8); mark('confirmed'); note('confirmed'); break
+    try:
+        for lbl in ('\u062f\u0648\u0631\u062a\u064a\u0646', '\u062f\u0648\u0631\u0629 \u0648\u0627\u062d\u062f\u0629'):
+            n = find(dump(), lbl)
+            if n is not None:
+                tapn(n); time.sleep(2.8); mark('confirmed'); note('confirmed'); break
+    except Exception:
+        log('confirm step failed:\n' + traceback.format_exc())
     time.sleep(1.0)
     sh('input keyevent 4', check=False)
     time.sleep(1.2)
