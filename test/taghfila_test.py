@@ -33,13 +33,20 @@ def result(msg):
 
 
 def dump():
-    adb('shell', 'uiautomator dump /sdcard/ui.xml', check=False)
-    s = adb('shell', 'cat /sdcard/ui.xml', check=False)
-    (OUT / 'last-ui.xml').write_text(s)
-    try:
-        return ET.fromstring(s[s.index('<?xml'):])
-    except Exception:
-        return ET.Element('hierarchy')
+    """uiautomator sometimes refuses to dump while the window is busy; retry before believing an empty tree."""
+    for _ in range(4):
+        adb('shell', 'uiautomator dump /sdcard/ui.xml', check=False)
+        s = adb('shell', 'cat /sdcard/ui.xml', check=False)
+        if '<?xml' in s and '<node' in s:
+            try:
+                root = ET.fromstring(s[s.index('<?xml'):])
+            except Exception:
+                root = None
+            if root is not None and len(list(root.iter('node'))) > 2:
+                (OUT / 'last-ui.xml').write_text(s)
+                return root
+        time.sleep(0.7)
+    return ET.Element('hierarchy')
 
 
 def find(root, needle, field='text', contains=False):
@@ -213,22 +220,47 @@ def main():
     shot('01-main.png')
     result('main screen opens with the bedtime card')
 
-    tap_scrolled('بعد 10 دقايق')
-    time.sleep(1.8)
-    opts = []
-    for _ in range(5):
-        for t in texts(dump()):
-            if 'دورات' in t and t not in opts:
-                opts.append(t)
+    # the whole ladder is there the moment the app opens, nothing to set first
+    ladder = []
+    scroll_top()
+    for _ in range(12):
+        root = dump()
+        if len(list(root.iter('node'))) <= 2:
+            time.sleep(1.0)
+            continue
+        for t in texts(root):
+            t = t.strip()
+            if re.match(r'^(غفوة 20 دقيقة|دورة واحدة|دورتين|\d+ دورات)$', t) and t not in ladder:
+                ladder.append(t)
         swipe_up()
-    assert len(opts) == 3, opts
+    assert 'غفوة 20 دقيقة' in ladder, ladder
+    assert len([t for t in ladder if 'غفوة' not in t]) >= 6, ladder
     shot('02-wake-options.png')
-    result('three sleep-cycle options: ' + ' | '.join(opts))
+    result('ladder on open with no bedtime set: ' + ' | '.join(ladder))
 
-    tap_scrolled('6 دورات')
+    tap_scrolled('غفوة 20 دقيقة')
     time.sleep(1.5)
-    armed_row = scroll_to('المنبه مفعّل')
-    shot('03-armed.png')
+    node('المنبه مفعّل')
+    nap = shell('dumpsys alarm | grep -i taghfila', check=False)
+    assert 'taghfila' in nap.lower(), nap
+    result('the 20 minute nap arms: ' + nap.strip().splitlines()[0][:120])
+
+    tap_scrolled('دورة واحدة')
+    time.sleep(1.5)
+    node('المنبه مفعّل')
+    result('one full cycle arms from the same list')
+
+    scroll_top()
+    tap_scrolled('+5 دقايق')
+    tap_scrolled('+5 دقايق')
+    time.sleep(1.2)
+    node('هنام بعد 20 دقيقة', timeout=20)
+    shot('02b-sleep-in.png')
+    result('the sleep-in path takes minutes from now: هنام بعد 20 دقيقة')
+
+    tap_scrolled('غفوة 20 دقيقة')
+    time.sleep(1.2)
+    node('المنبه مفعّل')
     armed = shell('dumpsys alarm | grep -i taghfila', check=False)
     assert 'taghfila' in armed.lower(), armed
     result('alarm armed and registered with the system: ' + armed.strip().splitlines()[0][:150])
