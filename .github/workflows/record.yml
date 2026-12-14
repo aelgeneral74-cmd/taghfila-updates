@@ -39,8 +39,8 @@ jobs:
         if: always()
         run: |
           mkdir -p capture
-          cp -v out/promo.mp4 capture/promo.mp4 || true
-          cp -v out/promo-log.txt capture/promo-log.txt || true
+          cp -v out/promo.mp4 capture/run-${GITHUB_RUN_ID}.mp4 || true
+          cp -v out/promo-log.txt capture/run-${GITHUB_RUN_ID}-log.txt || true
           git config user.name taghfila-build
           git config user.email build@taghfila.local
           git add capture || true
