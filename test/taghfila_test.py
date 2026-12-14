@@ -1,0 +1,339 @@
+import os, pathlib, re, shutil, subprocess as sp, time
+import xml.etree.ElementTree as ET
+
+RUN = os.environ.get('RUN_ID', 'local')
+OUT = pathlib.Path('evidence/run-' + RUN)
+shutil.rmtree(OUT, ignore_errors=True)
+OUT.mkdir(parents=True, exist_ok=True)
+APK_PATH = os.environ.get('APK', 'out/taghfila.apk')
+PKG = 'com.taghfila.alarm'
+ACT = PKG + '/.MainActivity'
+ID = PKG + ':id/'
+
+
+def run(*args, check=True, timeout=300):
+    p = sp.run([str(a) for a in args], stdout=sp.PIPE, stderr=sp.STDOUT, text=True, timeout=timeout)
+    if check and p.returncode:
+        raise RuntimeError(' '.join(str(a) for a in args) + ': ' + p.stdout[-1500:])
+    return p.stdout
+
+
+def adb(*a, **kw):
+    return run('adb', *a, **kw)
+
+
+def shell(cmd, **kw):
+    return adb('shell', cmd, **kw)
+
+
+def result(msg):
+    print('RESULT ' + msg, flush=True)
+    with (OUT / 'test-log.txt').open('a', encoding='utf-8') as fh:
+        fh.write('RESULT ' + msg + '\n')
+
+
+def dump():
+    adb('shell', 'uiautomator dump /sdcard/ui.xml', check=False)
+    s = adb('shell', 'cat /sdcard/ui.xml', check=False)
+    (OUT / 'last-ui.xml').write_text(s)
+    try:
+        return ET.fromstring(s[s.index('<?xml'):])
+    except Exception:
+        return ET.Element('hierarchy')
+
+
+def find(root, needle, field='text', contains=False):
+    for n in root.iter('node'):
+        v = n.get(field, '') or ''
+        if (needle.casefold() in v.casefold()) if contains else (needle.casefold() == v.casefold()):
+            return n
+    return None
+
+
+def dismiss_system_dialogs(root):
+    for label in ('Got it', 'متابعة', 'OK'):
+        n = find(root, label)
+        if n is not None:
+            try:
+                tapn(n)
+                print('dismissed a system dialog: ' + label, flush=True)
+            except Exception:
+                pass
+            time.sleep(0.8)
+            return True
+    return False
+
+
+def node(needle, field='text', contains=False, timeout=30):
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        root = dump()
+        n = find(root, needle, field, contains)
+        if n is not None:
+            return n
+        dismiss_system_dialogs(root)
+        time.sleep(0.5)
+    raise AssertionError('UI node absent: ' + needle)
+
+
+def screen_size():
+    out = shell('wm size', check=False)
+    m = re.findall(r'(\d+)x(\d+)', out)
+    if not m:
+        return 1080, 2400
+    return int(m[-1][0]), int(m[-1][1])
+
+
+def swipe_up():
+    w, h = screen_size()
+    adb('shell', 'input', 'swipe', str(w // 2), str(int(h * 0.72)), str(w // 2), str(int(h * 0.34)), '250')
+    time.sleep(0.9)
+
+
+def swipe_down():
+    w, h = screen_size()
+    adb('shell', 'input', 'swipe', str(w // 2), str(int(h * 0.34)), str(w // 2), str(int(h * 0.72)), '250')
+    time.sleep(0.9)
+
+
+def scroll_top(tries=6):
+    for _ in range(tries):
+        swipe_down()
+
+
+def center(n):
+    x1, y1, x2, y2 = map(int, re.findall(r'-?\d+', n.get('bounds', '')))
+    return (x1 + x2) // 2, (y1 + y2) // 2
+
+
+def visible(n):
+    w, h = screen_size()
+    x, y = center(n)
+    return int(h * 0.08) < y < int(h * 0.86) and 0 < x < w
+
+
+def tapn(n):
+    x, y = center(n)
+    adb('shell', 'input', 'tap', str(x), str(y))
+
+
+def scroll_to(needle, tries=14, **kw):
+    """Walk the main screen from the top until the node is actually on screen."""
+    scroll_top()
+    for i in range(tries):
+        n = find(dump(), needle, **kw)
+        if n is not None and visible(n):
+            return n
+        swipe_up()
+    n = find(dump(), needle, **kw)
+    if n is None:
+        raise AssertionError('UI node absent after scrolling: ' + needle)
+    return n
+
+
+def tap_scrolled(needle, **kw):
+    tapn(scroll_to(needle, **kw))
+
+
+def tap(needle, **kw):
+    tapn(node(needle, **kw))
+
+
+def shot(name):
+    with (OUT / name).open('wb') as fh:
+        sp.run(['adb', 'exec-out', 'screencap', '-p'], stdout=fh, check=True)
+    print('shot ' + name, flush=True)
+
+
+def logcat():
+    return adb('logcat', '-d', '-s', 'TAGHFILA:I', check=False)
+
+
+def texts(root):
+    return [n.get('text') or '' for n in root.iter('node') if (n.get('text') or '').strip()]
+
+
+def by_id(root, name):
+    return find(root, ID + name, field='resource-id')
+
+
+def row_state(root, name):
+    parent = {c: p for p in root.iter('node') for c in p}
+    n = find(root, name)
+    if n is None:
+        return 'missing'
+    p = parent.get(n)
+    if p is None:
+        return 'unknown'
+    for sib in list(p):
+        t = (sib.get('text') or '').strip()
+        if t in ('مفعّل', 'مقفول'):
+            return t
+    return 'unknown'
+
+
+def equation_answer(text):
+    m = re.search(r'(\d+)\s*([+\-\u2212])\s*(\d+)', text)
+    assert m, 'no equation on screen: ' + repr(text)
+    a, op, b = int(m.group(1)), m.group(2), int(m.group(3))
+    return a + b if op == '+' else a - b
+
+
+def type_answer(value):
+    field = by_id(dump(), 'answer')
+    assert field is not None, 'answer field missing'
+    tapn(field)
+    time.sleep(0.5)
+    shell('input keyevent 123')
+    for _ in range(8):
+        shell('input keyevent 67')
+    shell('input text ' + str(value))
+    time.sleep(0.6)
+    shell('input keyevent 4')  # close the keyboard so the button is reachable
+    time.sleep(0.8)
+
+
+def focused_window():
+    return shell('dumpsys window | grep -E "mCurrentFocus"', check=False).strip()
+
+
+def services():
+    out = shell('dumpsys activity services %s' % PKG, check=False)
+    return '1' if 'AlarmService' in out else '0'
+
+
+def main():
+    adb('logcat', '-c', check=False)
+    install = adb('install', '-r', APK_PATH, check=False).strip()
+    result('install of %s: %s' % (APK_PATH, install.splitlines()[-1]))
+    shell('pm grant %s android.permission.POST_NOTIFICATIONS' % PKG, check=False)
+    shell('appops set %s USE_FULL_SCREEN_INTENT allow' % PKG, check=False)
+    shell('am start -n ' + ACT, check=False)
+    node('هتنام الساعة', timeout=60)
+    shot('01-main.png')
+    result('main screen opens with the bedtime card')
+
+    tap_scrolled('بعد 10 دقايق')
+    time.sleep(1.8)
+    opts = []
+    for _ in range(5):
+        for t in texts(dump()):
+            if 'دورات' in t and t not in opts:
+                opts.append(t)
+        swipe_up()
+    assert len(opts) == 3, opts
+    shot('02-wake-options.png')
+    result('three sleep-cycle options: ' + ' | '.join(opts))
+
+    tap_scrolled('6 دورات')
+    time.sleep(1.5)
+    armed_row = scroll_to('المنبه مفعّل')
+    shot('03-armed.png')
+    armed = shell('dumpsys alarm | grep -i taghfila', check=False)
+    assert 'taghfila' in armed.lower(), armed
+    result('alarm armed and registered with the system: ' + armed.strip().splitlines()[0][:150])
+
+    tap_scrolled('تغيير')
+    node('ملف من التليفون', timeout=20)
+    shot('04-tones.png')
+    items = [n for n in dump().iter('node') if (n.get('resource-id') or '') == 'android:id/text1']
+    names = [n.get('text') for n in items]
+    assert len(items) >= 2, names
+    result('ringtone list opens with %d entries: %s' % (len(items), ' | '.join(names)))
+    pickname = items[0].get('text')
+    tapn(items[0])
+    time.sleep(1.5)
+    node(pickname, timeout=10)
+    shot('05-tone-picked.png')
+    result('tone picked and shown: ' + pickname)
+
+    tap_scrolled('جرّب')
+    node('حل المسألة عشا', contains=True, timeout=60)
+    time.sleep(2.0)
+    shot('06-alarm-ringing.png')
+    lc = logcat()
+    assert 'alarm ringing' in lc, lc
+    assert 'alarm audio playing on the alarm stream' in lc, lc
+    svc = shell('dumpsys activity services %s | grep -c AlarmService' % PKG, check=False).strip()
+    result('alarm screen up, foreground service running (%s), audio playing on the alarm stream' % svc)
+
+    text = by_id(dump(), 'equation').get('text')
+    ans = equation_answer(text)
+    result('mission on screen: %s (answer %d)' % (text, ans))
+    type_answer(ans + 1)
+    tap('تأكيد')
+    time.sleep(2.0)
+    node('غلط', contains=True, timeout=15)
+    shot('07-wrong-answer.png')
+    still = services()
+    result('wrong answer keeps it ringing (AlarmService count %s) for %s' % (still, text))
+
+    text2 = by_id(dump(), 'equation').get('text')
+    ans2 = equation_answer(text2)
+    result('a new mission replaces it: %s (answer %d)' % (text2, ans2))
+    type_answer(ans2)
+    tap('تأكيد')
+    time.sleep(3.0)
+    time.sleep(2)
+    f = focused_window()
+    lc = logcat()
+    assert 'alarm stopped' in lc, lc
+    assert 'AlarmActivity' not in f, 'the alarm screen is still up: ' + f
+    left = services()
+    assert left.strip() == '0', 'the alarm service is still running: ' + left
+    # the alarm task closes itself, so bring the app back up for the next steps
+    shell('am start -n ' + ACT, check=False)
+    node('هتنام الساعة', timeout=40)
+    scroll_top()
+    shot('08-dismissed.png')
+    result('right answer stops it, service count %s, focus %s' % (left, f.replace(chr(10), ' ')[:120]))
+
+    scroll_to('الإشعارات')
+    shot('09-permissions.png')
+    perms = dump()
+    states = {n: row_state(perms, n) for n in ('الإشعارات', 'المنبه الدقيق', 'الشاشة الكاملة', 'البطارية')}
+    result('permission rows: ' + ' | '.join('%s=%s' % (k, v) for k, v in states.items()))
+    fsi_on = states['الشاشة الكاملة'] == 'مفعّل'
+
+    tap_scrolled('جرّب')
+    time.sleep(1.2)
+    shell('input keyevent 26', check=False)
+    time.sleep(9)
+    win = focused_window()
+    shot('10-over-lockscreen.png')
+    result('screen switched off, alarm fired, focused window: ' + win.replace('\n', ' ')[:160])
+    shell('input keyevent 224', check=False)
+    time.sleep(1.5)
+    shot('11-lockscreen-awake.png')
+    assert 'AlarmActivity' in win, 'the alarm screen did not come up with the screen off: ' + win
+    result('alarm screen came up with the screen off (full screen intent %s)' % ('allowed' if fsi_on else 'NOT allowed'))
+
+    text3 = by_id(dump(), 'equation').get('text')
+    ans3 = equation_answer(text3)
+    type_answer(ans3)
+    tap('تأكيد')
+    time.sleep(3.0)
+    assert 'AlarmActivity' not in focused_window(), 'the lock-screen alarm did not stop'
+    assert services().strip() == '0', 'the alarm service is still running after the lock-screen answer'
+    shell('am start -n ' + ACT, check=False)
+    node('هتنام الساعة', timeout=40)
+    scroll_top()
+    shot('12-final.png')
+    result('lock-screen alarm dismissed with the right answer')
+
+    armed = shell('dumpsys alarm | grep -i taghfila', check=False)
+    assert 'taghfila' in armed.lower(), 'the armed alarm is no longer registered'
+    result('the armed alarm is still registered after the test rings')
+    result('all steps done')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception as e:
+        try:
+            shot('99-failure.png')
+        except Exception:
+            pass
+        result('FAILED: ' + str(e).splitlines()[0][:400])
+        raise

@@ -1,0 +1,115 @@
+name: verify and publish
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'incoming/**'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The candidate, and what it claims to be
+        run: |
+          set -e
+          ls -l incoming/taghfila.apk
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          apk = pathlib.Path('incoming/taghfila.apk').read_bytes()
+          meta = json.loads(pathlib.Path('incoming/meta.json').read_text(encoding='utf-8'))
+          assert apk[:2] == b'PK', 'the candidate is not a zip/apk'
+          assert len(apk) > 10000, 'the candidate is too small to be this app'
+          print('RESULT candidate versionCode=%s versionName=%s bytes=%d sha256=%s'
+                % (meta['versionCode'], meta['versionName'], len(apk), hashlib.sha256(apk).hexdigest()))
+          PY
+
+      - name: Free space for the emulator
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+          df -h .
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install that exact APK on Android 14 and run the harness
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          profile: pixel_6
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: true
+          emulator-boot-timeout: 420
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -memory 3072
+          disable-animations: true
+          script: APK=incoming/taghfila.apk RUN_ID=${{ github.run_id }} python3 test/taghfila_test.py
+
+      - name: Keep the evidence
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-evidence
+          path: evidence/
+
+      - name: Write version.json, but only for an APK that passed
+        if: success()
+        run: |
+          set -e
+          cp incoming/taghfila.apk taghfila.apk
+          python3 - <<'PY'
+          import datetime, hashlib, json, os, pathlib
+          apk = pathlib.Path('taghfila.apk').read_bytes()
+          meta = json.loads(pathlib.Path('incoming/meta.json').read_text(encoding='utf-8'))
+          version = {
+              'versionCode': int(meta['versionCode']),
+              'versionName': str(meta['versionName']),
+              'size': len(apk),
+              'sha256': hashlib.sha256(apk).hexdigest(),
+              'apk': 'https://raw.githubusercontent.com/aelgeneral74-cmd/taghfila-updates/main/taghfila.apk',
+              'verifiedOn': 'Android 14 emulator, pixel_6, run %s' % os.environ.get('GITHUB_RUN_ID', ''),
+              'verifiedAt': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+          }
+          if meta.get('notes'):
+              version['notes'] = meta['notes']
+          pathlib.Path('version.json').write_text(
+              json.dumps(version, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          print('RESULT version.json now points at sha256', version['sha256'])
+          PY
+          sha256sum taghfila.apk | tee published_sha256.txt
+
+      - name: Publish the verified APK and the frames
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          git config user.name taghfila-build
+          git config user.email build@taghfila.local
+          git add taghfila.apk version.json published_sha256.txt evidence
+          git diff --cached --quiet || git commit -m "publish versionCode $(python3 -c "import json;print(json.load(open('version.json'))['versionCode'])") after a green run"
+          git pull --rebase --autostash || true
+          git push
+          echo "RESULT published after a green run"
+
+      - name: Keep the frames when it fails, and publish nothing
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name taghfila-build
+          git config user.email build@taghfila.local
+          git add evidence || true
+          git diff --cached --quiet || git commit -m "evidence for failed run ${{ github.run_id }}"
+          git pull --rebase --autostash || true
+          git push || true
+          echo "RESULT failed run left the previous published APK in place"
