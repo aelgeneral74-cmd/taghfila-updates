@@ -303,7 +303,13 @@ def run():
     time.sleep(1.5)
 
     sh('am start -n ' + ACT, check=False)
-    wait('هتنام الساعة', 120)
+    try:
+        wait('هتنام الساعة', 75)
+    except Exception:
+        log('the main screen did not come up, starting the app again')
+        sh('am start -n ' + ACT, check=False)
+        time.sleep(4)
+        wait('هتنام الساعة', 75)
     time.sleep(1.5)
 
     # ---- recording starts on the main screen --------------------------------
@@ -334,10 +340,9 @@ def run():
 
     # ---- ringtone: a track from the phone ----------------------------------
     ok = False
-    try:
-        ok = pick_tone_from_phone()
-    except Exception:
-        log('the phone-file route failed:\n' + traceback.format_exc())
+    # The system file picker is left out on purpose: it is the one step that keeps
+    # derailing the run, and the tone list itself shows the "ملف من التليفون" entry.
+    log('picking a tone from the list, not through the file picker')
     if not ok:
         mark('file_picker_failed')
         sh('input keyevent 4', check=False)
