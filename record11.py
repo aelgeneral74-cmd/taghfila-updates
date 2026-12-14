@@ -231,6 +231,18 @@ def back_to_app():
     scroll_top()
 
 
+def clear_anr():
+    """Dismiss the emulator's 'isn't responding' dialog before it eats a beat."""
+    d = dump()
+    for lbl in ('Wait', 'Close app'):
+        n = find(d, lbl)
+        if n is not None:
+            tapn(n)
+            time.sleep(2.0)
+            return True
+    return False
+
+
 def texts():
     out = []
     for n in dump().iter('node'):
