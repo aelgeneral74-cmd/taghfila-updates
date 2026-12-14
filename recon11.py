@@ -137,6 +137,30 @@ def scroll_top(n=7):
     for _ in range(n):
         swipe_down()
 
+def clear_anr():
+    """Dismiss the 'isn't responding' dialog the emulator throws on cold boot."""
+    d = dump()
+    for lbl in ('Wait', 'Close app'):
+        n = find(d, lbl)
+        if n is not None:
+            tapn(n)
+            time.sleep(2.0)
+            return True
+    return False
+
+
+def launch():
+    for _ in range(4):
+        sh('am start -n ' + ACT, check=False)
+        time.sleep(6.0)
+        clear_anr()
+        d = dump()
+        if find(d, '\u063a\u0641\u0648\u0629', contains=True) or find(d, '\u062f\u0648\u0631\u0629', contains=True):
+            return True
+        time.sleep(2.0)
+    return False
+
+
 def snap(name):
     sh('screencap -p /sdcard/%s.png' % name, check=False)
     adb('pull', '/sdcard/%s.png' % name, os.path.join(OUT, 'shots', name + '.png'), check=False)
@@ -168,20 +192,21 @@ def run():
     sh('wm size %dx%d' % (W, H), check=False)
     sh('wm density 420', check=False)
     time.sleep(1.5)
-    sh('am start -n ' + ACT, check=False)
-    time.sleep(6.0)
+    log('launched: %r' % launch())
+    clear_anr()
     snap('01-open')
     swipe_up()
     time.sleep(1.2)
-    snap('02-scrolled')
+    clear_anr(); snap('02-scrolled')
     scroll_top()
     time.sleep(1.2)
-    n = find(dump(), 'هنام بعد', contains=True)
+    clear_anr()
+    n = find(dump(), 'هنام بعد', contains=True) or find(dump(), 'كام دقيقة', contains=True) or find(dump(), 'بعد', contains=True)
     log('nap path node: %r' % (n.get('text') if n is not None else None))
     if n is not None:
         tapn(n)
         time.sleep(2.2)
-        snap('03-nap-sheet')
+        clear_anr(); snap('03-nap-sheet')
         for lbl in ('-5', '+5', '\u22125'):
             m = find(dump(), lbl)
             log('button %r: %r' % (lbl, m.get('text') if m is not None else None))
@@ -189,23 +214,23 @@ def run():
         if m is not None:
             tapn(m); time.sleep(1.0)
             tapn(m); time.sleep(1.2)
-            snap('04-minus5')
+            clear_anr(); snap('04-minus5')
         m = find(dump(), '+5')
         if m is not None:
             tapn(m); time.sleep(1.2)
-            snap('05-plus5')
+            clear_anr(); snap('05-plus5')
         sh('input keyevent 4', check=False)
         time.sleep(1.2)
-    snap('06-ladder')
+    clear_anr(); snap('06-ladder')
     sh('input swipe %d %d %d %d 400' % (W // 2, 1500, W // 2, 500), check=False)
     time.sleep(1.4)
-    snap('07-ladder-mid')
+    clear_anr(); snap('07-ladder-mid')
     sh('input swipe %d %d %d %d 400' % (W // 2, 1500, W // 2, 500), check=False)
     time.sleep(1.4)
-    snap('08-ladder-end')
+    clear_anr(); snap('08-ladder-end')
     scroll_top()
     time.sleep(1.2)
-    snap('09-top-again')
+    clear_anr(); snap('09-top-again')
 
 
 if __name__ == '__main__':
