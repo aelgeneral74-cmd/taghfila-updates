@@ -278,6 +278,8 @@ def run():
     sh('appops set %s USE_FULL_SCREEN_INTENT allow' % PKG, check=False)
     sh('cmd deviceidle whitelist +' + PKG, check=False)
     sh('settings put system screen_off_timeout 1800000', check=False)
+    sh('settings put global hide_error_dialogs 1', check=False)
+    sh('settings put secure anr_show_background 0', check=False)
     sh('wm size %dx%d' % (W, H), check=False)
     sh('wm density 420', check=False)
     time.sleep(1.5)
