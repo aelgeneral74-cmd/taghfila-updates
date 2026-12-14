@@ -38,7 +38,10 @@ def log(msg):
 def mark(name):
     t = time.monotonic() - REC0 if REC0 else 0.0
     log('beat ' + name)
-    print('MARKJSON ' + json.dumps({'name': name, 't': round(t, 2)}), flush=True)
+    line = 'MARKJSON ' + json.dumps({'name': name, 't': round(t, 2)})
+    print(line, flush=True)
+    LOG.write(line + '\n')
+    LOG.flush()
 
 
 def adb(*a, timeout=300, check=False):
@@ -253,6 +256,13 @@ def pick_tone_from_phone():
         if f is not None:
             tapn(f)
             time.sleep(2.5)
+            # the picker can hand off to a preview app: come back to ours
+            sh('input keyevent 4', check=False)
+            time.sleep(0.9)
+            sh('input keyevent 4', check=False)
+            time.sleep(0.9)
+            sh('am start -n ' + ACT, check=False)
+            time.sleep(2.5)
             mark('tone_file')
             return True
     log('the picker did not show the pushed file')
@@ -349,7 +359,12 @@ def run():
         (n.get('text') or '') for n in dump().iter('node') if (n.get('text') or '').strip())[:200])
 
     # ---- the alarm, ringing over the lock screen ---------------------------
-    tapn(scroll_down_to('جرّب'))
+    try:
+        tapn(scroll_down_to('جرّب', tries=5))
+    except Exception:
+        log('could not reach the try button, restarting the app:\n' + traceback.format_exc())
+        back_to_app()
+        tapn(scroll_down_to('جرّب', tries=6))
     time.sleep(1.3)
     mark('try_toast')
     sh('input keyevent 26', check=False)
