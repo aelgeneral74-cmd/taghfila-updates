@@ -141,16 +141,19 @@ def on_screen(n):
 
 
 def scroll_down_to(needle, tries=8, contains=False):
-    """The flow only ever moves down the screen, so swipe up until it shows."""
+    """Walk down the page for the node; if it is above us, restart from the top."""
     for _ in range(tries):
         n = find(dump(), needle, contains)
         if n is not None and on_screen(n):
             return n
         swipe_up()
-    n = find(dump(), needle, contains)
-    if n is None:
-        raise RuntimeError('UI never showed after scrolling: ' + needle)
-    return n
+    scroll_top()
+    for _ in range(tries):
+        n = find(dump(), needle, contains)
+        if n is not None and on_screen(n):
+            return n
+        swipe_up()
+    raise RuntimeError('UI never showed after scrolling: ' + needle)
 
 
 def write_chime(path):
