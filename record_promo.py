@@ -264,9 +264,12 @@ def run():
     write_chime(chime)
     adb('push', chime, '/sdcard/Download/calm.wav', check=False)
     mp3 = os.path.join(OUT, 'calm.mp3')
-    if sp.run(['ffmpeg', '-y', '-v', 'error', '-i', chime, '-c:a', 'libmp3lame',
-               '-q:a', '4', mp3]).returncode == 0:
-        adb('push', mp3, '/sdcard/Download/calm.mp3', check=False)
+    try:
+        if sp.run(['ffmpeg', '-y', '-v', 'error', '-i', chime, '-c:a', 'libmp3lame',
+                   '-q:a', '4', mp3]).returncode == 0:
+            adb('push', mp3, '/sdcard/Download/calm.mp3', check=False)
+    except FileNotFoundError:
+        log('no ffmpeg on the runner, the wav alone will have to do')
     sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE '
        '-d file:///sdcard/Download/calm.wav', check=False)
     sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE '
