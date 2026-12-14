@@ -316,8 +316,9 @@ def main():
     assert left.strip() == '0', 'the alarm service is still running: ' + left
     # the alarm task closes itself, so bring the app back up for the next steps
     shell('am start -n ' + ACT, check=False)
-    node('هتنام الساعة', timeout=40)
+    time.sleep(2)
     scroll_top()
+    node('هتنام الساعة', timeout=30)
     shot('08-dismissed.png')
     result('right answer stops it, service count %s, focus %s' % (left, f.replace(chr(10), ' ')[:120]))
 
@@ -349,8 +350,9 @@ def main():
     assert 'AlarmActivity' not in focused_window(), 'the lock-screen alarm did not stop'
     assert services().strip() == '0', 'the alarm service is still running after the lock-screen answer'
     shell('am start -n ' + ACT, check=False)
-    node('هتنام الساعة', timeout=40)
+    time.sleep(2)
     scroll_top()
+    node('هتنام الساعة', timeout=30)
     shot('12-final.png')
     result('lock-screen alarm dismissed with the right answer')
 
