@@ -46,3 +46,5 @@ jobs:
           git diff --cached --quiet || git commit -m "promo capture ${{ github.run_id }}"
           git pull --rebase --autostash || true
           git push || true
+
+# rerun 2
