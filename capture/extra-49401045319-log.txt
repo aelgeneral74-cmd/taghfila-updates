@@ -1,0 +1,21 @@
+T+   1.84  Performing Streamed Install
+Success
+T+   2.10  versionName: versionName=1.1
+T+  44.36  coords: 6 دورات=(540, 217) | تصحى 6:49 ص=(540, 295) | دورة كاملة · 9 س نوم · بعد 9 س=(540, 365) | 7 دورات=(540, 526) | تصحى 8:19 ص=(540, 604) | دورة كاملة · 10 س و 30 د نوم · بعد 10 س و 30 د=(540, 674) | 8 دورات=(540, 835) | تصحى 9:49 ص=(540, 913) | دورة كاملة · 12 س نوم · بعد 12 س=(540, 983) | المنبه مش متظبط=(540, 1140) | اختار وقت من الأوقات اللي فوق=(540, 1194) | إلغاء المنبه=(872, 1298) | نغمة المنبه=(540, 1499) | الافتراضية=(540, 1558) | تغيير=(909, 1669) | جرّب=(734, 1669) | عشان المنبه يرن في مي
+T+  44.38  screen recording started
+T+  46.38  beat armed
+MARKJSON {"name": "armed", "t": 2.0}
+T+  46.40  tapped the tone row
+T+  48.80  beat tone_dialog
+MARKJSON {"name": "tone_dialog", "t": 4.42}
+T+  50.88  TEXTS tone_dialog: نغمة المنبه | Argon | Barium | BeeBeep Alarm | Beep-Beep-Beep Alarm | Buzzer Alarm | Carbon | Cesium | Helium | Krypton | Neon | Neptunium | Osmium | ملف من التليفون
+T+  56.28  beat tone_scrolled
+MARKJSON {"name": "tone_scrolled", "t": 11.9}
+T+  58.32  TEXTS tone_scrolled: نغمة المنبه | Barium | BeeBeep Alarm | Beep-Beep-Beep Alarm | Buzzer Alarm | Carbon | Cesium | Helium | Krypton | Neon | Neptunium | Osmium | ملف من التليفون
+T+  60.38  tap 'Barium' at 540,346
+T+  62.58  beat tone_picked
+MARKJSON {"name": "tone_picked", "t": 18.2}
+T+  75.01  beat confirmed_hold
+MARKJSON {"name": "confirmed_hold", "t": 30.64}
+T+  77.36  recording pulled: /home/runner/work/taghfila-updates/taghfila-updates/out/promo.mp4
+T+  77.36  DONE
