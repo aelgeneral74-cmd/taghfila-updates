@@ -1,0 +1,20 @@
+RESULT install of incoming/taghfila.apk: Success
+RESULT main screen opens with the bedtime card
+RESULT ladder on open with no bedtime set: غفوة 20 دقيقة | دورة واحدة | دورتين | 3 دورات | 4 دورات | 5 دورات | 6 دورات | 7 دورات | 8 دورات
+RESULT the 20 minute nap arms: RTC_WAKEUP #17: Alarm{4d06d02 type 0 origWhen 1797264922559 whenElapsed 1250201 com.taghfila.alarm}
+RESULT one full cycle arms from the same list
+RESULT the sleep-in path takes minutes from now: هنام بعد 20 دقيقة
+RESULT alarm armed and registered with the system: RTC_WAKEUP #14: Alarm{7ef46af type 0 origWhen 1797265076747 whenElapsed 1404388 com.taghfila.alarm}
+RESULT ringtone list opens with 13 entries: Argon | Barium | BeeBeep Alarm | Beep-Beep-Beep Alarm | Buzzer Alarm | Carbon | Cesium | Helium | Krypton | Neon | Neptunium | Osmium | ملف من التليفون
+RESULT tone picked and shown: Argon
+RESULT alarm screen up, foreground service running (3), audio playing on the alarm stream
+RESULT mission on screen: 52 + 60 = ? (answer 112)
+RESULT wrong answer keeps it ringing (AlarmService count 1) for 52 + 60 = ?
+RESULT a new mission replaces it: 47 - 31 = ? (answer 16)
+RESULT right answer stops it, service count 0, focus mCurrentFocus=Window{be9845b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLaunche
+RESULT permission rows: الإشعارات=مفعّل | المنبه الدقيق=مفعّل | الشاشة الكاملة=مفعّل | البطارية=مقفول
+RESULT screen switched off, alarm fired, focused window: mCurrentFocus=Window{7d2c070 u0 com.taghfila.alarm/com.taghfila.alarm.AlarmActivity}
+RESULT alarm screen came up with the screen off (full screen intent allowed)
+RESULT lock-screen alarm dismissed with the right answer
+RESULT the armed alarm is still registered after the test rings
+RESULT all steps done
