@@ -1,0 +1,6 @@
+RESULT upgrade: installed the published build: Success
+RESULT upgrade: picked the tone Osmium on the published build
+RESULT upgrade: installed the candidate over it: Success
+RESULT upgrade: now running 1.2 and it kept the tone Osmium
+RESULT main screen opens with the bedtime card
+RESULT FAILED: cannot access local variable 'dump' where it is not associated with a value
