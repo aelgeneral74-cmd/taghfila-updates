@@ -246,6 +246,8 @@ def main():
     shell('pm grant %s android.permission.POST_NOTIFICATIONS' % PKG, check=False)
     shell('appops set %s USE_FULL_SCREEN_INTENT allow' % PKG, check=False)
     shell('am start -n ' + ACT, check=False)
+    time.sleep(2)
+    scroll_top()
     node('هتنام الساعة', timeout=60)
     shot('01-main.png')
     result('main screen opens with the bedtime card')
