@@ -1,4 +1,4 @@
-import os, pathlib, re, shutil, subprocess as sp, time
+import json, os, pathlib, re, shutil, subprocess as sp, time
 import xml.etree.ElementTree as ET
 
 RUN = os.environ.get('RUN_ID', 'local')
@@ -209,10 +209,40 @@ def services():
     return '1' if 'AlarmService' in out else '0'
 
 
+def upgrade_check():
+    """Install the build that is already published, keep something on it, then install the candidate over it."""
+    meta = json.loads(pathlib.Path('incoming/meta.json').read_text(encoding='utf-8'))
+    target = str(meta['versionName'])
+    adb('uninstall', PKG, check=False)
+    out = adb('install', '-r', 'taghfila.apk', check=False).strip()
+    result('upgrade: installed the published build: ' + out.splitlines()[-1])
+    shell('pm grant %s android.permission.POST_NOTIFICATIONS' % PKG, check=False)
+    shell('am start -n ' + ACT, check=False)
+    node('هتنام الساعة', timeout=90)
+    tap_scrolled('تغيير')
+    node('ملف من التليفون', timeout=20)
+    items = [n for n in dump().iter('node') if (n.get('resource-id') or '') == 'android:id/text1']
+    assert len(items) >= 2, 'no tones in the picker'
+    kept = items[-2].get('text')
+    tapn(items[-2])
+    time.sleep(1.5)
+    scroll_to(kept)
+    result('upgrade: picked the tone %s on the published build' % kept)
+    adb('logcat', '-c', check=False)
+    out = adb('install', '-r', APK_PATH, check=False).strip()
+    result('upgrade: installed the candidate over it: ' + out.splitlines()[-1])
+    shell('am start -n ' + ACT, check=False)
+    node('هتنام الساعة', timeout=90)
+    scroll_to(kept)
+    lc = logcat()
+    assert ('app version ' + target) in lc, 'the app did not come up as %s' % target
+    result('upgrade: now running %s and it kept the tone %s' % (target, kept))
+
+
 def main():
     adb('logcat', '-c', check=False)
-    install = adb('install', '-r', APK_PATH, check=False).strip()
-    result('install of %s: %s' % (APK_PATH, install.splitlines()[-1]))
+    upgrade_check()
+    adb('logcat', '-c', check=False)
     shell('pm grant %s android.permission.POST_NOTIFICATIONS' % PKG, check=False)
     shell('appops set %s USE_FULL_SCREEN_INTENT allow' % PKG, check=False)
     shell('am start -n ' + ACT, check=False)
@@ -289,6 +319,20 @@ def main():
     assert 'alarm audio playing on the alarm stream' in lc, lc
     svc = shell('dumpsys activity services %s | grep -c AlarmService' % PKG, check=False).strip()
     result('alarm screen up, foreground service running (%s), audio playing on the alarm stream' % svc)
+
+    # the dismiss screen can be lost while it rings; it has to come back on its own
+    shell('input keyevent 3', check=False)
+    time.sleep(2)
+    came_back = False
+    for _ in range(12):
+        time.sleep(1.5)
+        if 'AlarmActivity' in focused_window():
+            came_back = True
+            break
+    assert came_back, 'the alarm screen did not come back after home was pressed'
+    assert 'alarm screen missing while ringing' in logcat(), logcat()[-800:]
+    shot('06b-watchdog.png')
+    result('watchdog: home pressed while ringing, the dismiss screen came back by itself')
 
     text = by_id(dump(), 'equation').get('text')
     ans = equation_answer(text)
