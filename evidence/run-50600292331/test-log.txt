@@ -1,0 +1,5 @@
+RESULT upgrade: installed the published build: Success
+RESULT upgrade: picked the tone نغمة المنبه الافتراضية on the published build
+RESULT upgrade: installed the candidate over it: Success
+RESULT upgrade: now running 1.2 and it kept the tone نغمة المنبه الافتراضية
+RESULT FAILED: UI node absent: هتنام الساعة
