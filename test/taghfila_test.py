@@ -326,11 +326,13 @@ def main():
     shell('input keyevent 3', check=False)
     time.sleep(4)
     assert services().strip() == '1', 'the alarm service died when the screen went away'
-    notes = shell('dumpsys notification --noredact | grep -c "وقت الصحيان"', check=False).strip()
-    assert notes.strip() != '0', 'the alarm notification is gone'
+    dump = shell('dumpsys notification --noredact', check=False)
+    (OUT / 'notifications.txt').write_text(dump)
+    notes = str(dump.count('com.taghfila.alarm'))
+    assert notes != '0', 'the alarm notification is gone: no com.taghfila.alarm in the notification dump'
     assert 'alarm screen missing while ringing' in logcat(), logcat()[-800:]
     shot('06b-while-away.png')
-    result('home pressed while ringing: still ringing, notification still there (%s entries), watchdog logged' % notes)
+    result('home pressed while ringing: still ringing, the alarm notification is still posted (%s mentions), watchdog logged' % notes)
     shell('am start -n ' + ACT, check=False)
     time.sleep(2)
     shell('am start -n ' + PKG + '/.AlarmActivity', check=False)
