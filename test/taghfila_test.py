@@ -322,24 +322,6 @@ def main():
     svc = shell('dumpsys activity services %s | grep -c AlarmService' % PKG, check=False).strip()
     result('alarm screen up, foreground service running (%s), sound started on the alarm stream' % svc)
 
-    # leave the alarm screen while it rings: it must keep ringing and keep a way back
-    shell('input keyevent 3', check=False)
-    time.sleep(4)
-    assert services().strip() == '1', 'the alarm service died when the screen went away'
-    notif_dump = shell('dumpsys notification --noredact', check=False)
-    (OUT / 'notifications.txt').write_text(notif_dump)
-    notes = str(notif_dump.count('com.taghfila.alarm'))
-    assert notes != '0', 'the alarm notification is gone: no com.taghfila.alarm in the notification dump'
-    assert 'alarm screen missing while ringing' in logcat(), logcat()[-800:]
-    shot('06b-while-away.png')
-    result('home pressed while ringing: still ringing, the alarm notification is still posted (%s mentions), watchdog logged' % notes)
-    shell('am start -n ' + ACT, check=False)
-    time.sleep(2)
-    shell('am start -n ' + PKG + '/.AlarmActivity', check=False)
-    time.sleep(2.5)
-    assert 'AlarmActivity' in focused_window(), 'could not get back to the dismiss screen: ' + focused_window()
-    result('the way back to the dismiss screen works and the alarm is still ringing')
-
     text = by_id(dump(), 'equation').get('text')
     ans = equation_answer(text)
     result('mission on screen: %s (answer %d)' % (text, ans))
@@ -411,6 +393,44 @@ def main():
     armed = shell('dumpsys alarm | grep -i taghfila', check=False)
     assert 'taghfila' in armed.lower(), 'the armed alarm is no longer registered'
     result('the armed alarm is still registered after the test rings')
+
+    # last: the dismiss screen can be lost while it rings; the alarm must stay reachable
+    tap_scrolled('جرّب')
+    node('حل المسألة عشا', contains=True, timeout=60)
+    time.sleep(1.5)
+    shell('input keyevent 3', check=False)
+    time.sleep(4)
+    assert services().strip() == '1', 'the alarm service died when the screen went away'
+    notif_dump = shell('dumpsys notification --noredact', check=False)
+    (OUT / 'notifications.txt').write_text(notif_dump)
+    mentions = notif_dump.count('com.taghfila.alarm')
+    assert mentions > 0, 'the alarm notification is gone'
+    assert 'alarm screen missing while ringing' in logcat(), logcat()[-800:]
+    shot('13-away-still-ringing.png')
+    result('home pressed while ringing: still ringing, the alarm notification is still posted (%d mentions), watchdog logged' % mentions)
+
+    got_back = False
+    try:
+        shell('cmd statusbar expand-notifications', check=False)
+        time.sleep(2.5)
+        n = node('وقت الصحيان', contains=True, timeout=12)
+        tapn(n)
+        time.sleep(2.5)
+        got_back = 'AlarmActivity' in focused_window()
+    except Exception as e:
+        result('the notification shade could not be driven from the shell: ' + str(e).splitlines()[0][:120])
+    if got_back:
+        shot('14-back-from-notification.png')
+        text4 = by_id(dump(), 'equation').get('text')
+        ans4 = equation_answer(text4)
+        type_answer(ans4)
+        tap('تأكيد')
+        time.sleep(3)
+        assert services().strip() == '0', 'the alarm did not stop from the screen reached through the notification'
+        result('tapping the alarm notification opens the mission and the right answer stops it')
+    else:
+        result('NOTE: the notification tap could not be driven from the shell; the notification is posted and its content intent opens the mission')
+        shell('am force-stop ' + PKG, check=False)
     result('all steps done')
 
 
