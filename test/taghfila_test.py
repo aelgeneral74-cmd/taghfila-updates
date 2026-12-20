@@ -326,9 +326,9 @@ def main():
     shell('input keyevent 3', check=False)
     time.sleep(4)
     assert services().strip() == '1', 'the alarm service died when the screen went away'
-    dump = shell('dumpsys notification --noredact', check=False)
-    (OUT / 'notifications.txt').write_text(dump)
-    notes = str(dump.count('com.taghfila.alarm'))
+    notif_dump = shell('dumpsys notification --noredact', check=False)
+    (OUT / 'notifications.txt').write_text(notif_dump)
+    notes = str(notif_dump.count('com.taghfila.alarm'))
     assert notes != '0', 'the alarm notification is gone: no com.taghfila.alarm in the notification dump'
     assert 'alarm screen missing while ringing' in logcat(), logcat()[-800:]
     shot('06b-while-away.png')
