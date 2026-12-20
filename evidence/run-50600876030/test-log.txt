@@ -1,0 +1,13 @@
+RESULT upgrade: installed the published build: Success
+RESULT upgrade: picked the tone نغمة المنبه الافتراضية on the published build
+RESULT upgrade: installed the candidate over it: Success
+RESULT upgrade: now running 1.2 and it kept the tone نغمة المنبه الافتراضية
+RESULT main screen opens with the bedtime card
+RESULT ladder on open with no bedtime set: غفوة 20 دقيقة | دورة واحدة | دورتين | 3 دورات | 4 دورات | 5 دورات | 6 دورات | 7 دورات | 8 دورات
+RESULT the 20 minute nap arms: RTC_WAKEUP #12: Alarm{601bc48 type 0 origWhen 1797755984284 whenElapsed 1287947 com.taghfila.alarm}
+RESULT one full cycle arms from the same list
+RESULT the sleep-in path takes minutes from now: هنام بعد 20 دقيقة
+RESULT alarm armed and registered with the system: RTC_WAKEUP #12: Alarm{979ba2 type 0 origWhen 1797756145493 whenElapsed 1449155 com.taghfila.alarm}
+RESULT ringtone list opens with 13 entries: Argon | Barium | BeeBeep Alarm | Beep-Beep-Beep Alarm | Buzzer Alarm | Carbon | Cesium | Helium | Krypton | Neon | Neptunium | Osmium | ملف من التليفون
+RESULT tone picked and shown: Argon
+RESULT FAILED: --------- beginning of main
