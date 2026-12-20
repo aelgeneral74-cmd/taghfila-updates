@@ -186,7 +186,7 @@ def equation_answer(text):
     return a + b if op == '+' else a - b
 
 
-def type_answer(value):
+def type_answer(value, trailing_space=False):
     field = by_id(dump(), 'answer')
     assert field is not None, 'answer field missing'
     tapn(field)
@@ -194,7 +194,11 @@ def type_answer(value):
     shell('input keyevent 123')
     for _ in range(8):
         shell('input keyevent 67')
-    shell('input text ' + str(value))
+    if trailing_space:
+        # adb turns %s into a space, so this types the answer with a trailing space
+        shell('input text "%d%%s"' % value)
+    else:
+        shell('input text ' + str(value))
     time.sleep(0.6)
     shell('input keyevent 4')  # close the keyboard so the button is reachable
     time.sleep(0.8)
@@ -336,7 +340,8 @@ def main():
     text2 = by_id(dump(), 'equation').get('text')
     ans2 = equation_answer(text2)
     result('a new mission replaces it: %s (answer %d)' % (text2, ans2))
-    type_answer(ans2)
+    # the answer goes in with a trailing space, the way a phone keyboard can leave one
+    type_answer(ans2, trailing_space=True)
     tap('تأكيد')
     time.sleep(3.0)
     time.sleep(2)
