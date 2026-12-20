@@ -1,0 +1,25 @@
+RESULT upgrade: installed the published build: Success
+RESULT upgrade: picked the tone Osmium on the published build
+RESULT upgrade: installed the candidate over it: Success
+RESULT upgrade: now running 1.2 and it kept the tone Osmium
+RESULT main screen opens with the bedtime card
+RESULT ladder on open with no bedtime set: غفوة 20 دقيقة | دورة واحدة | دورتين | 3 دورات | 4 دورات | 5 دورات | 6 دورات | 7 دورات | 8 دورات
+RESULT the 20 minute nap arms: RTC_WAKEUP #13: Alarm{318b878 type 0 origWhen 1797759297966 whenElapsed 1291287 com.taghfila.alarm}
+RESULT one full cycle arms from the same list
+RESULT the sleep-in path takes minutes from now: هنام بعد 20 دقيقة
+RESULT alarm armed and registered with the system: RTC_WAKEUP #12: Alarm{90f1ba6 type 0 origWhen 1797759458297 whenElapsed 1451619 com.taghfila.alarm}
+RESULT ringtone list opens with 13 entries: Argon | Barium | BeeBeep Alarm | Beep-Beep-Beep Alarm | Buzzer Alarm | Carbon | Cesium | Helium | Krypton | Neon | Neptunium | Osmium | ملف من التليفون
+RESULT tone picked and shown: Argon
+RESULT alarm screen up, foreground service running (3), sound started on the alarm stream
+RESULT mission on screen: 26 + 79 = ? (answer 105)
+RESULT wrong answer keeps it ringing (AlarmService count 1) for 26 + 79 = ?
+RESULT a new mission replaces it: 52 + 77 = ? (answer 129)
+RESULT right answer stops it and the player is released: service count 0, focus mCurrentFocus=Window{bd85177 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.Ne
+RESULT permission rows: الإشعارات=مفعّل | المنبه الدقيق=مفعّل | الشاشة الكاملة=مفعّل | البطارية=مقفول
+RESULT screen switched off, alarm fired, focused window: mCurrentFocus=Window{3442d7a u0 com.taghfila.alarm/com.taghfila.alarm.AlarmActivity}
+RESULT alarm screen came up with the screen off (full screen intent allowed)
+RESULT lock-screen alarm dismissed with the right answer
+RESULT the armed alarm is still registered after the test rings
+RESULT home pressed while ringing: still ringing, the alarm notification is still posted (11 mentions), watchdog logged
+RESULT tapping the alarm notification opens the mission and the right answer stops it
+RESULT all steps done
