@@ -240,6 +240,9 @@ def upgrade_check():
     scroll_to(kept)
     lc = logcat()
     assert ('app version ' + target) in lc, 'the app did not come up as %s' % target
+    check = [line for line in lc.splitlines() if 'parser self-check' in line]
+    assert check and 'FAILED' not in check[-1], 'parser self-check on the device: %s' % check
+    result('on the device, in the shipped APK: ' + check[-1].split('TAGHFILA:')[-1].strip())
     result('upgrade: now running %s and it kept the tone %s' % (target, kept))
 
 
