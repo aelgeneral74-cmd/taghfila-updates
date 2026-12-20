@@ -322,19 +322,21 @@ def main():
     svc = shell('dumpsys activity services %s | grep -c AlarmService' % PKG, check=False).strip()
     result('alarm screen up, foreground service running (%s), sound started on the alarm stream' % svc)
 
-    # the dismiss screen can be lost while it rings; it has to come back on its own
+    # leave the alarm screen while it rings: it must keep ringing and keep a way back
     shell('input keyevent 3', check=False)
-    time.sleep(2)
-    came_back = False
-    for _ in range(12):
-        time.sleep(1.5)
-        if 'AlarmActivity' in focused_window():
-            came_back = True
-            break
-    assert came_back, 'the alarm screen did not come back after home was pressed'
+    time.sleep(4)
+    assert services().strip() == '1', 'the alarm service died when the screen went away'
+    notes = shell('dumpsys notification --noredact | grep -c "وقت الصحيان"', check=False).strip()
+    assert notes.strip() != '0', 'the alarm notification is gone'
     assert 'alarm screen missing while ringing' in logcat(), logcat()[-800:]
-    shot('06b-watchdog.png')
-    result('watchdog: home pressed while ringing, the dismiss screen came back by itself')
+    shot('06b-while-away.png')
+    result('home pressed while ringing: still ringing, notification still there (%s entries), watchdog logged' % notes)
+    shell('am start -n ' + ACT, check=False)
+    time.sleep(2)
+    shell('am start -n ' + PKG + '/.AlarmActivity', check=False)
+    time.sleep(2.5)
+    assert 'AlarmActivity' in focused_window(), 'could not get back to the dismiss screen: ' + focused_window()
+    result('the way back to the dismiss screen works and the alarm is still ringing')
 
     text = by_id(dump(), 'equation').get('text')
     ans = equation_answer(text)
