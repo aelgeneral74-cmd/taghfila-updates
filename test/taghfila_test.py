@@ -318,9 +318,9 @@ def main():
     shot('06-alarm-ringing.png')
     lc = logcat()
     assert 'alarm ringing' in lc, lc
-    assert 'alarm audio playing on the alarm stream' in lc, lc
+    assert 'sound started' in lc, lc
     svc = shell('dumpsys activity services %s | grep -c AlarmService' % PKG, check=False).strip()
-    result('alarm screen up, foreground service running (%s), audio playing on the alarm stream' % svc)
+    result('alarm screen up, foreground service running (%s), sound started on the alarm stream' % svc)
 
     # the dismiss screen can be lost while it rings; it has to come back on its own
     shell('input keyevent 3', check=False)
@@ -357,6 +357,7 @@ def main():
     f = focused_window()
     lc = logcat()
     assert 'alarm stopped' in lc, lc
+    assert 'sound released' in lc, lc
     assert 'AlarmActivity' not in f, 'the alarm screen is still up: ' + f
     left = services()
     assert left.strip() == '0', 'the alarm service is still running: ' + left
@@ -366,7 +367,8 @@ def main():
     scroll_top()
     node('هتنام الساعة', timeout=30)
     shot('08-dismissed.png')
-    result('right answer stops it, service count %s, focus %s' % (left, f.replace(chr(10), ' ')[:120]))
+    result('right answer stops it and the player is released: service count %s, focus %s'
+           % (left, f.replace(chr(10), ' ')[:110]))
 
     scroll_to('الإشعارات')
     shot('09-permissions.png')
