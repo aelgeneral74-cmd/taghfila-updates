@@ -413,7 +413,13 @@ def main():
     (OUT / 'notifications.txt').write_text(notif_dump)
     mentions = notif_dump.count('com.taghfila.alarm')
     assert mentions > 0, 'the alarm notification is gone'
-    assert 'alarm screen missing while ringing' in logcat(), logcat()[-800:]
+    watched = False
+    for _ in range(20):
+        if 'alarm screen missing while ringing' in logcat():
+            watched = True
+            break
+        time.sleep(1.5)
+    assert watched, 'the watchdog never logged while the screen was away: ' + logcat()[-600:]
     shot('13-away-still-ringing.png')
     result('home pressed while ringing: still ringing, the alarm notification is still posted (%d mentions), watchdog logged' % mentions)
 
