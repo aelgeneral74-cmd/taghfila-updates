@@ -1,0 +1,26 @@
+RESULT upgrade: installed the published build: Success
+RESULT upgrade: picked the tone نغمة المنبه الافتراضية on the published build
+RESULT upgrade: installed the candidate over it: Success
+RESULT on the device, in the shipped APK: parser self-check: 17/17 ok
+RESULT upgrade: now running 1.4 and it kept the tone نغمة المنبه الافتراضية
+RESULT main screen opens with the bedtime card
+RESULT ladder on open with no bedtime set: غفوة 20 دقيقة | دورة واحدة | دورتين | 3 دورات | 4 دورات | 5 دورات | 6 دورات | 7 دورات | 8 دورات
+RESULT the 20 minute nap arms: RTC_WAKEUP #12: Alarm{9eef443 type 0 origWhen 1797763523259 whenElapsed 1309338 com.taghfila.alarm}
+RESULT one full cycle arms from the same list
+RESULT the sleep-in path takes minutes from now: هنام بعد 20 دقيقة
+RESULT alarm armed and registered with the system: RTC_WAKEUP #11: Alarm{131fb5a type 0 origWhen 1797763695515 whenElapsed 1481594 com.taghfila.alarm}
+RESULT ringtone list opens with 13 entries: Argon | Barium | BeeBeep Alarm | Beep-Beep-Beep Alarm | Buzzer Alarm | Carbon | Cesium | Helium | Krypton | Neon | Neptunium | Osmium | ملف من التليفون
+RESULT tone picked and shown: Argon
+RESULT alarm screen up, foreground service running (3), sound started on the alarm stream
+RESULT mission on screen: 31 + 75 = ? (answer 106)
+RESULT wrong answer keeps it ringing (AlarmService count 1) for 31 + 75 = ?
+RESULT a new mission replaces it: 83 - 71 = ? (answer 12)
+RESULT right answer stops it and the player is released: service count 0, focus mCurrentFocus=Window{d363c8a u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.Ne
+RESULT permission rows: الإشعارات=مفعّل | المنبه الدقيق=مفعّل | الشاشة الكاملة=مفعّل | البطارية=مقفول
+RESULT screen switched off, alarm fired, focused window: mCurrentFocus=Window{84da633 u0 com.taghfila.alarm/com.taghfila.alarm.AlarmActivity}
+RESULT alarm screen came up with the screen off (full screen intent allowed)
+RESULT lock-screen alarm dismissed with the right answer
+RESULT the armed alarm is still registered after the test rings
+RESULT home pressed while ringing: still ringing, the alarm notification is still posted (11 mentions), watchdog logged
+RESULT tapping the alarm notification opens the mission and the right answer stops it
+RESULT all steps done
