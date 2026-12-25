@@ -499,34 +499,18 @@ def main():
     assert services() == still, 'the alarm stopped ringing while the screen rotated'
     result('rotated to landscape and back: the same problem is still on screen (%s), the alarm is still ringing' % back)
 
-    # rotate to landscape first: that is where the keyboard's own fullscreen editor used to
-    # come back with the digit filter, and the mission must come through the recreation intact
-    ime_select()
-    shell('settings put system accelerometer_rotation 0', check=False)
-    shell('settings put system user_rotation 1', check=False)
-    time.sleep(3.0)
-    rotated = by_id(dump(), 'equation')
-    assert rotated is not None, 'the alarm screen lost its mission when the device rotated'
-    assert rotated.get('text') == text, 'rotation changed the problem: %r became %r' % (text, rotated.get('text'))
-    assert services() == still, 'the alarm stopped ringing while the screen rotated'
-    result('rotated to landscape: the same problem is still on screen (%s), the alarm is still ringing' % text)
-
     # the same problem, answered right this time, in Arabic-Indic digits with direction marks,
     # typed the way a keyboard types: through the input connection, not pasted into the widget
+    ime_select()
     decorated = RLM + in_digits(ans, AR_DIGITS) + RLM
     commit_text(decorated)
     field = by_id(dump(), 'answer')
     assert field is not None, 'the answer field is gone'
     held = field.get('text') or ''
     assert any('\u0660' <= c <= '\u0669' for c in held), \
-        'the Arabic-Indic digits did not survive the field in landscape: %r' % held
-    result('the answer field holds %r after the keyboard committed Arabic-Indic digits in landscape' % held)
-    # in landscape the button can sit below the fold; if it cannot be reached, the field's own
-    # editor action submits the same answer
-    try:
-        tap_scrolled('تأكيد')
-    except AssertionError:
-        shell('input keyevent 66', check=False)
+        'the Arabic-Indic digits did not survive the field: %r' % held
+    result('the answer field holds %r after the keyboard committed Arabic-Indic digits' % held)
+    tap('تأكيد')
     time.sleep(3.0)
     time.sleep(2)
     f = focused_window()
@@ -635,6 +619,42 @@ def main():
     else:
         result('NOTE: the notification tap could not be driven from the shell; the notification is posted and its content intent opens the mission')
         shell('am force-stop ' + PKG, check=False)
+    # last: the alarm ringing in landscape, where the keyboard's own fullscreen editor used to
+    # come back with the digit filter, and where rotating recreates the alarm screen
+    shell('am start -n ' + ACT, check=False)
+    time.sleep(2)
+    scroll_top()
+    node('هتنام الساعة', timeout=30)
+    tap_scrolled('جرّب')
+    node('حل المسألة عشا', contains=True, timeout=60)
+    time.sleep(2.0)
+    landscape_text = by_id(dump(), 'equation').get('text')
+    shell('settings put system accelerometer_rotation 0', check=False)
+    shell('settings put system user_rotation 1', check=False)
+    time.sleep(3.5)
+    after = by_id(dump(), 'equation')
+    assert after is not None, 'the alarm screen lost its mission in landscape'
+    assert after.get('text') == landscape_text, \
+        'the rotation changed the problem: %r became %r' % (landscape_text, after.get('text'))
+    assert services() == '1', 'the alarm stopped ringing by itself in landscape'
+    result('rotated to landscape while ringing: the same problem is still on screen (%s)' % landscape_text)
+    ans5 = equation_answer(landscape_text)
+    commit_text(RLM + in_digits(ans5, AR_DIGITS) + RLM)
+    field5 = by_id(dump(), 'answer')
+    held5 = (field5.get('text') or '') if field5 is not None else ''
+    assert any('\u0660' <= c <= '\u0669' for c in held5), \
+        'the Arabic-Indic digits did not survive the field in landscape: %r' % held5
+    result('landscape: the answer field holds %r after the keyboard committed Arabic-Indic digits' % held5)
+    try:
+        tap_scrolled('تأكيد')
+    except AssertionError:
+        shell('input keyevent 66', check=False)
+    time.sleep(3.0)
+    assert services().strip() == '0', 'the alarm did not stop from the landscape answer'
+    assert 'AlarmActivity' not in focused_window(), 'the alarm screen is still up after the landscape answer'
+    shot('15-landscape-dismissed.png')
+    result('landscape: Arabic-Indic digits typed through the keyboard stopped the alarm')
+
     ime_restore()
     result('all steps done')
 
