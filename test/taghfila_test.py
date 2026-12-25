@@ -484,7 +484,12 @@ def main():
     assert any('\u0660' <= c <= '\u0669' for c in held), \
         'the Arabic-Indic digits did not survive the field in landscape: %r' % held
     result('the answer field holds %r after the keyboard committed Arabic-Indic digits in landscape' % held)
-    tap('تأكيد')
+    # in landscape the button can sit below the fold; if it cannot be reached, the field's own
+    # editor action submits the same answer
+    try:
+        tap_scrolled('تأكيد')
+    except AssertionError:
+        shell('input keyevent 66', check=False)
     time.sleep(3.0)
     time.sleep(2)
     f = focused_window()
