@@ -1,0 +1,21 @@
+RESULT device restarted under an Arabic locale: ar-EG
+RESULT upgrade: installed the published build: Success
+RESULT upgrade: picked the tone نغمة المنبه الافتراضية on the published build
+RESULT upgrade: installed the candidate over it: Success
+RESULT on the device, in the shipped APK: parser self-check: 41/41 ok
+RESULT upgrade: now running 1.5.1 and it kept the tone نغمة المنبه الافتراضية
+RESULT test keyboard installed; the device was using com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
+RESULT main screen opens with the bedtime card
+RESULT ladder on open with no bedtime set: غفوة 20 دقيقة | دورة واحدة | دورتين | 3 دورات | 4 دورات | 5 دورات | 6 دورات | 7 دورات | 8 دورات
+RESULT the 20 minute nap arms: RTC_WAKEUP #10: Alarm{f88da5 type 0 origWhen 1798227526686 whenElapsed 1312976 com.taghfila.alarm}
+RESULT one full cycle arms from the same list
+RESULT the sleep-in path takes minutes from now: هنام بعد 20 دقيقة
+RESULT alarm armed and registered with the system: RTC_WAKEUP #10: Alarm{89af44 type 0 origWhen 1798227695323 whenElapsed 1481613 com.taghfila.alarm}
+RESULT ringtone list opens with 13 entries: Argon | Barium | BeeBeep Alarm | Beep-Beep-Beep Alarm | Buzzer Alarm | Carbon | Cesium | Helium | Krypton | Neon | Neptunium | Osmium | ملف من التليفون
+RESULT tone picked and shown: Argon
+RESULT alarm screen up, foreground service running (3), sound started on the alarm stream
+RESULT mission on screen: 79 + 29 = ? (answer 108)
+RESULT wrong answer keeps it ringing (AlarmService count 1) for 79 + 29 = ?
+RESULT the problem stayed exactly the same after a wrong answer (79 + 29 = ?) and the log carries the values
+RESULT rotated to landscape and back: the same problem is still on screen (79 + 29 = ?), the alarm is still ringing
+RESULT FAILED: the test keyboard is not the active one: com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
