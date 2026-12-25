@@ -58,7 +58,7 @@ def find(root, needle, field='text', contains=False):
 
 
 def dismiss_system_dialogs(root):
-    for label in ('Got it', 'متابعة', 'OK'):
+    for label in ('Got it', 'متابعة', 'OK', 'فهمت', 'حسنًا'):
         n = find(root, label)
         if n is not None:
             try:
@@ -179,6 +179,37 @@ def row_state(root, name):
     return 'unknown'
 
 
+AR_DIGITS = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'
+FA_DIGITS = '\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9'
+RLM = '\u200F'
+
+
+def in_digits(value, alphabet):
+    return ''.join(alphabet[int(d)] for d in str(value))
+
+
+def set_field(text):
+    """Put text in the real answer field through the app's own test bridge (gated by a global setting)."""
+    shell('am broadcast -a com.taghfila.alarm.TEST_TEXT --es text "%s"' % text, check=False)
+    time.sleep(1.2)
+
+
+def arabic_locale():
+    """Best effort: run the app under an Arabic system locale. Never fails the run."""
+    try:
+        shell('setprop persist.sys.locale ar-EG', check=False)
+        shell('setprop ctl.restart zygote', check=False)
+        for _ in range(40):
+            time.sleep(3)
+            if '1' in shell('getprop sys.boot_completed', check=False):
+                time.sleep(3)
+                result('device restarted under an Arabic locale: %s' % shell('getprop persist.sys.locale', check=False).strip())
+                return True
+    except Exception as e:
+        result('locale switch skipped: ' + str(e).splitlines()[0][:100])
+    return False
+
+
 def equation_answer(text):
     m = re.search(r'(\d+)\s*([+\-\u2212])\s*(\d+)', text)
     assert m, 'no equation on screen: ' + repr(text)
@@ -247,8 +278,10 @@ def upgrade_check():
 
 
 def main():
+    arabic_locale()
     adb('logcat', '-c', check=False)
     upgrade_check()
+    shell('settings put global taghfila_test 1', check=False)
     adb('logcat', '-c', check=False)
     shell('pm grant %s android.permission.POST_NOTIFICATIONS' % PKG, check=False)
     shell('appops set %s USE_FULL_SCREEN_INTENT allow' % PKG, check=False)
@@ -340,11 +373,21 @@ def main():
     still = services()
     result('wrong answer keeps it ringing (AlarmService count %s) for %s' % (still, text))
 
-    text2 = by_id(dump(), 'equation').get('text')
-    ans2 = equation_answer(text2)
-    result('a new mission replaces it: %s (answer %d)' % (text2, ans2))
-    # the answer goes in with a trailing space, the way a phone keyboard can leave one
-    type_answer(ans2, trailing_space=True)
+    same = by_id(dump(), 'equation').get('text')
+    assert same == text, 'the problem changed after a wrong answer: %r became %r' % (text, same)
+    lc = logcat()
+    assert 'answer submitted: problem=' in lc, 'the rejection was not logged with its values'
+    assert ('expected=%d' % ans) in lc, 'the expected value is not in the log'
+    result('the problem stayed exactly the same after a wrong answer (%s) and the log carries the values' % text)
+
+    # the same problem, answered right this time, in Arabic-Indic digits with direction marks
+    decorated = RLM + in_digits(ans, AR_DIGITS) + RLM
+    set_field(decorated)
+    shown = by_id(dump(), 'answer')
+    assert shown is not None, 'the answer field is gone'
+    lc = logcat()
+    assert 'test bridge set the field' in lc, 'the test bridge did not fire'
+    result('the answer field now holds %s (Arabic-Indic digits with U+200F on both sides)' % decorated)
     tap('تأكيد')
     time.sleep(3.0)
     time.sleep(2)
@@ -352,6 +395,9 @@ def main():
     lc = logcat()
     assert 'alarm stopped' in lc, lc
     assert 'sound released' in lc, lc
+    assert '\\u0664' in lc or '\\u0665' in lc or '\\u0666' in lc or '\\u0667' in lc \
+        or '\\u0668' in lc or '\\u0669' in lc or '\\u0660' in lc or '\\u0661' in lc \
+        or '\\u0662' in lc or '\\u0663' in lc, 'the Arabic digits never reached the parser: ' + lc[-500:]
     assert 'AlarmActivity' not in f, 'the alarm screen is still up: ' + f
     left = services()
     assert left.strip() == '0', 'the alarm service is still running: ' + left
@@ -386,7 +432,7 @@ def main():
 
     text3 = by_id(dump(), 'equation').get('text')
     ans3 = equation_answer(text3)
-    type_answer(ans3)
+    set_field('\u0627\u0644\u0625\u062c\u0627\u0628\u0629 ' + in_digits(ans3, FA_DIGITS))
     tap('تأكيد')
     time.sleep(3.0)
     assert 'AlarmActivity' not in focused_window(), 'the lock-screen alarm did not stop'
