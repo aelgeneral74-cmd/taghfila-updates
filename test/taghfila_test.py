@@ -197,6 +197,9 @@ def set_field(text):
 def arabic_locale():
     """Best effort: run the app under an Arabic system locale. Never fails the run."""
     try:
+        adb('root', check=False)
+        time.sleep(4)
+        adb('wait-for-device', check=False)
         shell('setprop persist.sys.locale ar-EG', check=False)
         shell('setprop ctl.restart zygote', check=False)
         for _ in range(40):
@@ -379,6 +382,20 @@ def main():
     assert 'answer submitted: problem=' in lc, 'the rejection was not logged with its values'
     assert ('expected=%d' % ans) in lc, 'the expected value is not in the log'
     result('the problem stayed exactly the same after a wrong answer (%s) and the log carries the values' % text)
+
+    # the activity is recreated: the mission must come back identical, not a new one
+    shell('settings put system accelerometer_rotation 0', check=False)
+    shell('settings put system user_rotation 1', check=False)
+    time.sleep(3.0)
+    rotated = by_id(dump(), 'equation')
+    assert rotated is not None, 'the alarm screen lost its mission when the device rotated'
+    shell('settings put system user_rotation 0', check=False)
+    time.sleep(3.0)
+    back = by_id(dump(), 'equation').get('text')
+    assert rotated.get('text') == text, 'rotation changed the problem: %r became %r' % (text, rotated.get('text'))
+    assert back == text, 'rotation back changed the problem: %r became %r' % (text, back)
+    assert services() == still, 'the alarm stopped ringing while the screen rotated'
+    result('rotated to landscape and back: the same problem is still on screen (%s), the alarm is still ringing' % back)
 
     # the same problem, answered right this time, in Arabic-Indic digits with direction marks
     decorated = RLM + in_digits(ans, AR_DIGITS) + RLM
