@@ -199,15 +199,28 @@ def ime_install():
     _original_ime[0] = shell('settings get secure default_input_method', check=False).strip()
     out = adb('install', '-r', '-t', TESTIME_APK, check=False)
     assert 'Success' in out, 'the test keyboard did not install: ' + out[-300:]
-    shell('ime enable ' + IME_ID, check=False)
-    result('test keyboard installed; the device was using %s' % _original_ime[0])
+    known = ''
+    for _ in range(8):
+        time.sleep(1.5)
+        shell('ime enable ' + IME_ID, check=False)
+        known = shell('ime list -a', check=False)
+        if 'taghfila' in known:
+            break
+    assert 'taghfila' in known, 'the system does not know the test keyboard: ' + known[-400:]
+    result('test keyboard installed and enabled; the device was using %s' % _original_ime[0])
 
 
 def ime_select():
-    shell('ime set ' + IME_ID, check=False)
-    time.sleep(1.0)
+    said = shell('ime set ' + IME_ID, check=False)
+    time.sleep(2.0)
     now = shell('settings get secure default_input_method', check=False).strip()
-    assert 'taghfila' in now, 'the test keyboard is not the active one: ' + now
+    if 'taghfila' not in now:
+        shell('ime enable ' + IME_ID, check=False)
+        shell('settings put secure default_input_method ' + IME_ID, check=False)
+        time.sleep(2.0)
+        now = shell('settings get secure default_input_method', check=False).strip()
+    assert 'taghfila' in now, ('the test keyboard is not the active one: %s (ime set said %r, enabled: %s)'
+                               % (now, said[-160:], shell('ime list -s', check=False)[-300:]))
     result('the test keyboard is now the active keyboard: ' + now)
 
 
@@ -222,7 +235,10 @@ def commit_text(text):
     field = by_id(dump(), 'answer')
     assert field is not None, 'the answer field is gone'
     tapn(field)
-    time.sleep(1.0)
+    time.sleep(1.5)
+    if 'TESTIME bound to an editor' not in logcat():
+        tapn(by_id(dump(), 'answer') or field)
+        time.sleep(1.5)
     for attempt in (1, 2):
         shell('am broadcast -a %s.COMMIT --es text "%s"' % (IME_PKG, text), check=False)
         time.sleep(1.6)
