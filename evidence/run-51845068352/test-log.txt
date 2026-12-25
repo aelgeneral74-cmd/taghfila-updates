@@ -1,0 +1,36 @@
+RESULT device rebooted under an Arabic locale: ar-EG
+RESULT upgrade: installed the published build: Success
+RESULT upgrade: picked the tone Osmium on the published build
+RESULT upgrade: installed the candidate over it: Success
+RESULT on the device, in the shipped APK: parser self-check: 41/41 ok
+RESULT upgrade: now running 1.5.1 and it kept the tone Osmium
+RESULT test keyboard installed and enabled; the device was using com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
+RESULT main screen opens with the bedtime card
+RESULT ladder on open with no bedtime set: غفوة 20 دقيقة | دورة واحدة | دورتين | 3 دورات | 4 دورات | 5 دورات | 6 دورات | 7 دورات | 8 دورات
+RESULT the 20 minute nap arms: RTC_WAKEUP #11: Alarm{b25bd29 type 0 origWhen 1798232693734 whenElapsed 1299626 com.taghfila.alarm}
+RESULT one full cycle arms from the same list
+RESULT the sleep-in path takes minutes from now: هنام بعد 20 دقيقة
+RESULT alarm armed and registered with the system: RTC_WAKEUP #11: Alarm{20fbe67 type 0 origWhen 1798232868494 whenElapsed 1474386 com.taghfila.alarm}
+RESULT ringtone list opens with 13 entries: Argon | Barium | BeeBeep Alarm | Beep-Beep-Beep Alarm | Buzzer Alarm | Carbon | Cesium | Helium | Krypton | Neon | Neptunium | Osmium | ملف من التليفون
+RESULT tone picked and shown: Argon
+RESULT alarm screen up, foreground service running (3), sound started on the alarm stream
+RESULT mission on screen: 16 + 67 = ? (answer 83)
+RESULT wrong answer keeps it ringing (AlarmService count 1) for 16 + 67 = ?
+RESULT the problem stayed exactly the same after a wrong answer (16 + 67 = ?) and the log carries the values
+RESULT rotated to landscape and back: the same problem is still on screen (16 + 67 = ?), the alarm is still ringing
+RESULT the test keyboard is now the active keyboard: com.taghfila.testime/.TestIme
+RESULT the answer field holds '\u200f٨٣\u200f' after the keyboard committed Arabic-Indic digits
+RESULT right answer stops it and the player is released: service count 0, focus mCurrentFocus=Window{9b88dd4 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.Ne
+RESULT permission rows: الإشعارات=مفعّل | المنبه الدقيق=مفعّل | الشاشة الكاملة=مفعّل | البطارية=مقفول
+RESULT screen switched off, alarm fired, focused window: mCurrentFocus=Window{54e71c6 u0 com.taghfila.alarm/com.taghfila.alarm.AlarmActivity}
+RESULT alarm screen came up with the screen off (full screen intent allowed)
+RESULT the answer field holds 'الإجابة ۲۴' after the keyboard committed Persian digits
+RESULT lock-screen alarm dismissed with the right answer
+RESULT the armed alarm is still registered after the test rings
+RESULT home pressed while ringing: still ringing, the alarm notification is still posted (11 mentions), watchdog logged
+RESULT tapping the alarm notification opens the mission and the right answer stops it
+RESULT rotated to landscape while ringing: the same problem is still on screen (69 - 18 = ?)
+RESULT landscape: the answer field holds '\u200f٥١\u200f' after the keyboard committed Arabic-Indic digits
+RESULT landscape: Arabic-Indic digits typed through the keyboard stopped the alarm
+RESULT the device keyboard is back to com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
+RESULT all steps done
