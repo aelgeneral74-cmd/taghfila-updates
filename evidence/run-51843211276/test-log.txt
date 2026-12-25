@@ -1,0 +1,25 @@
+RESULT device rebooted under an Arabic locale: ar-EG
+RESULT upgrade: installed the published build: Success
+RESULT upgrade: picked the tone Osmium on the published build
+RESULT upgrade: installed the candidate over it: Success
+RESULT on the device, in the shipped APK: parser self-check: 41/41 ok
+RESULT upgrade: now running 1.5.1 and it kept the tone Osmium
+RESULT test keyboard installed and enabled; the device was using com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
+RESULT main screen opens with the bedtime card
+RESULT ladder on open with no bedtime set: غفوة 20 دقيقة | دورة واحدة | دورتين | 3 دورات | 4 دورات | 5 دورات | 6 دورات | 7 دورات | 8 دورات
+RESULT the 20 minute nap arms: RTC_WAKEUP #10: Alarm{48666d7 type 0 origWhen 1798231729497 whenElapsed 1296643 com.taghfila.alarm}
+RESULT one full cycle arms from the same list
+RESULT the sleep-in path takes minutes from now: هنام بعد 20 دقيقة
+RESULT alarm armed and registered with the system: RTC_WAKEUP #10: Alarm{6f51115 type 0 origWhen 1798231902340 whenElapsed 1469485 com.taghfila.alarm}
+RESULT ringtone list opens with 13 entries: Argon | Barium | BeeBeep Alarm | Beep-Beep-Beep Alarm | Buzzer Alarm | Carbon | Cesium | Helium | Krypton | Neon | Neptunium | Osmium | ملف من التليفون
+RESULT tone picked and shown: Argon
+RESULT alarm screen up, foreground service running (3), sound started on the alarm stream
+RESULT mission on screen: 41 + 46 = ? (answer 87)
+RESULT wrong answer keeps it ringing (AlarmService count 1) for 41 + 46 = ?
+RESULT the problem stayed exactly the same after a wrong answer (41 + 46 = ?) and the log carries the values
+RESULT rotated to landscape and back: the same problem is still on screen (41 + 46 = ?), the alarm is still ringing
+RESULT the test keyboard is now the active keyboard: com.taghfila.testime/.TestIme
+RESULT rotated to landscape: the same problem is still on screen (41 + 46 = ?), the alarm is still ringing
+RESULT the answer field holds '\u200f٨٧\u200f' after the keyboard committed Arabic-Indic digits in landscape
+RESULT right answer stops it and the player is released: service count 0, focus mCurrentFocus=Window{f3cf7a3 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.Ne
+RESULT FAILED: UI node absent after scrolling: الإشعارات
