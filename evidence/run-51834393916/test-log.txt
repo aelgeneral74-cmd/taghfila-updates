@@ -1,0 +1,3 @@
+RESULT device restarted under an Arabic locale: ar-EG
+RESULT upgrade: installed the published build: Success
+RESULT FAILED: UI node absent: هتنام الساعة
