@@ -188,10 +188,51 @@ def in_digits(value, alphabet):
     return ''.join(alphabet[int(d)] for d in str(value))
 
 
-def set_field(text):
-    """Put text in the real answer field through the app's own test bridge (gated by a global setting)."""
-    shell('am broadcast -a com.taghfila.alarm.TEST_TEXT --es text "%s"' % text, check=False)
-    time.sleep(1.2)
+IME_PKG = 'com.taghfila.testime'
+IME_ID = 'com.taghfila.testime/.TestIme'
+TESTIME_APK = 'test/taghfila-testime.apk'
+_original_ime = [None]
+
+
+def ime_install():
+    """Install the test keyboard and remember the device's own one so it can be put back."""
+    _original_ime[0] = shell('settings get secure default_input_method', check=False).strip()
+    out = adb('install', '-r', '-t', TESTIME_APK, check=False)
+    assert 'Success' in out, 'the test keyboard did not install: ' + out[-300:]
+    shell('ime enable ' + IME_ID, check=False)
+    result('test keyboard installed; the device was using %s' % _original_ime[0])
+
+
+def ime_select():
+    shell('ime set ' + IME_ID, check=False)
+    time.sleep(1.0)
+    now = shell('settings get secure default_input_method', check=False).strip()
+    assert 'taghfila' in now, 'the test keyboard is not the active one: ' + now
+    result('the test keyboard is now the active keyboard: ' + now)
+
+
+def ime_restore():
+    if _original_ime[0]:
+        shell('ime set ' + _original_ime[0], check=False)
+        result('the device keyboard is back to ' + _original_ime[0])
+
+
+def commit_text(text):
+    """Type into the answer field the way a keyboard does: InputConnection.commitText()."""
+    field = by_id(dump(), 'answer')
+    assert field is not None, 'the answer field is gone'
+    tapn(field)
+    time.sleep(1.0)
+    for attempt in (1, 2):
+        shell('am broadcast -a %s.COMMIT --es text "%s"' % (IME_PKG, text), check=False)
+        time.sleep(1.6)
+        lc = logcat()
+        assert 'TESTIME committed' in lc or 'no input connection' in lc, 'the test keyboard never ran'
+        if 'TESTIME committed' in lc:
+            return True
+        if attempt == 1:
+            time.sleep(1.0)
+    raise AssertionError('the test keyboard had no input connection: ' + logcat()[-400:])
 
 
 def arabic_locale():
@@ -284,7 +325,7 @@ def main():
     arabic_locale()
     adb('logcat', '-c', check=False)
     upgrade_check()
-    shell('settings put global taghfila_test 1', check=False)
+    ime_install()
     adb('logcat', '-c', check=False)
     shell('pm grant %s android.permission.POST_NOTIFICATIONS' % PKG, check=False)
     shell('appops set %s USE_FULL_SCREEN_INTENT allow' % PKG, check=False)
@@ -397,14 +438,28 @@ def main():
     assert services() == still, 'the alarm stopped ringing while the screen rotated'
     result('rotated to landscape and back: the same problem is still on screen (%s), the alarm is still ringing' % back)
 
-    # the same problem, answered right this time, in Arabic-Indic digits with direction marks
+    # rotate to landscape first: that is where the keyboard's own fullscreen editor used to
+    # come back with the digit filter, and the mission must come through the recreation intact
+    ime_select()
+    shell('settings put system accelerometer_rotation 0', check=False)
+    shell('settings put system user_rotation 1', check=False)
+    time.sleep(3.0)
+    rotated = by_id(dump(), 'equation')
+    assert rotated is not None, 'the alarm screen lost its mission when the device rotated'
+    assert rotated.get('text') == text, 'rotation changed the problem: %r became %r' % (text, rotated.get('text'))
+    assert services() == still, 'the alarm stopped ringing while the screen rotated'
+    result('rotated to landscape: the same problem is still on screen (%s), the alarm is still ringing' % text)
+
+    # the same problem, answered right this time, in Arabic-Indic digits with direction marks,
+    # typed the way a keyboard types: through the input connection, not pasted into the widget
     decorated = RLM + in_digits(ans, AR_DIGITS) + RLM
-    set_field(decorated)
-    shown = by_id(dump(), 'answer')
-    assert shown is not None, 'the answer field is gone'
-    lc = logcat()
-    assert 'test bridge set the field' in lc, 'the test bridge did not fire'
-    result('the answer field now holds %s (Arabic-Indic digits with U+200F on both sides)' % decorated)
+    commit_text(decorated)
+    field = by_id(dump(), 'answer')
+    assert field is not None, 'the answer field is gone'
+    held = field.get('text') or ''
+    assert any('\u0660' <= c <= '\u0669' for c in held), \
+        'the Arabic-Indic digits did not survive the field in landscape: %r' % held
+    result('the answer field holds %r after the keyboard committed Arabic-Indic digits in landscape' % held)
     tap('تأكيد')
     time.sleep(3.0)
     time.sleep(2)
@@ -412,12 +467,13 @@ def main():
     lc = logcat()
     assert 'alarm stopped' in lc, lc
     assert 'sound released' in lc, lc
-    assert '\\u0664' in lc or '\\u0665' in lc or '\\u0666' in lc or '\\u0667' in lc \
-        or '\\u0668' in lc or '\\u0669' in lc or '\\u0660' in lc or '\\u0661' in lc \
-        or '\\u0662' in lc or '\\u0663' in lc, 'the Arabic digits never reached the parser: ' + lc[-500:]
+    assert ('parsed=%d expected=%d verdict=right' % (ans, ans)) in lc, \
+        'the Arabic digits did not reach the parser as the right answer: ' + lc[-500:]
     assert 'AlarmActivity' not in f, 'the alarm screen is still up: ' + f
     left = services()
     assert left.strip() == '0', 'the alarm service is still running: ' + left
+    shell('settings put system user_rotation 0', check=False)
+    time.sleep(2.0)
     # the alarm task closes itself, so bring the app back up for the next steps
     shell('am start -n ' + ACT, check=False)
     time.sleep(2)
@@ -449,7 +505,12 @@ def main():
 
     text3 = by_id(dump(), 'equation').get('text')
     ans3 = equation_answer(text3)
-    set_field('\u0627\u0644\u0625\u062c\u0627\u0628\u0629 ' + in_digits(ans3, FA_DIGITS))
+    commit_text('\u0627\u0644\u0625\u062c\u0627\u0628\u0629 ' + in_digits(ans3, FA_DIGITS))
+    field3 = by_id(dump(), 'answer')
+    held3 = (field3.get('text') or '') if field3 is not None else ''
+    assert any('\u06F0' <= c <= '\u06F9' for c in held3), \
+        'the Persian digits did not survive the field: %r' % held3
+    result('the answer field holds %r after the keyboard committed Persian digits' % held3)
     tap('تأكيد')
     time.sleep(3.0)
     assert 'AlarmActivity' not in focused_window(), 'the lock-screen alarm did not stop'
@@ -508,6 +569,7 @@ def main():
     else:
         result('NOTE: the notification tap could not be driven from the shell; the notification is posted and its content intent opens the mission')
         shell('am force-stop ' + PKG, check=False)
+    ime_restore()
     result('all steps done')
 
 
