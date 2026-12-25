@@ -156,6 +156,11 @@ def logcat():
     return adb('logcat', '-d', '-s', 'TAGHFILA:I', check=False)
 
 
+def imelog():
+    """The test keyboard logs under its own tag, so it needs its own read."""
+    return adb('logcat', '-d', '-s', 'TESTIME:I', check=False)
+
+
 def texts(root):
     return [n.get('text') or '' for n in root.iter('node') if (n.get('text') or '').strip()]
 
@@ -236,19 +241,22 @@ def commit_text(text):
     assert field is not None, 'the answer field is gone'
     tapn(field)
     time.sleep(1.5)
-    if 'TESTIME bound to an editor' not in logcat():
+    if 'bound to an editor' not in imelog():
         tapn(by_id(dump(), 'answer') or field)
         time.sleep(1.5)
+    before = imelog().count('committed')
     for attempt in (1, 2):
         shell('am broadcast -a %s.COMMIT --es text "%s"' % (IME_PKG, text), check=False)
         time.sleep(1.6)
-        lc = logcat()
-        assert 'TESTIME committed' in lc or 'no input connection' in lc, 'the test keyboard never ran'
-        if 'TESTIME committed' in lc:
+        log = imelog()
+        if log.count('committed') > before:
             return True
+        if 'no input connection' in log:
+            break
         if attempt == 1:
+            tapn(by_id(dump(), 'answer') or field)
             time.sleep(1.0)
-    raise AssertionError('the test keyboard had no input connection: ' + logcat()[-400:])
+    raise AssertionError('the test keyboard did not commit anything: ' + imelog()[-400:])
 
 
 def arabic_locale():
