@@ -318,6 +318,26 @@ def focused_window():
     return shell('dumpsys window | grep -E "mCurrentFocus"', check=False).strip()
 
 
+def rotation_now():
+    try:
+        return dump().get('rotation') or '0'
+    except Exception:
+        return '0'
+
+
+def portrait():
+    """Put the screen back to portrait and wait until the window manager agrees."""
+    for attempt in range(8):
+        shell('settings put system accelerometer_rotation 0', check=False)
+        shell('settings put system user_rotation 0', check=False)
+        if attempt >= 2:
+            shell('cmd window user-rotation lock 0', check=False)
+        time.sleep(2.0)
+        if rotation_now() == '0':
+            return True
+    return False
+
+
 def services():
     out = shell('dumpsys activity services %s' % PKG, check=False)
     return '1' if 'AlarmService' in out else '0'
@@ -518,8 +538,8 @@ def main():
     assert 'AlarmActivity' not in f, 'the alarm screen is still up: ' + f
     left = services()
     assert left.strip() == '0', 'the alarm service is still running: ' + left
-    shell('settings put system user_rotation 0', check=False)
-    time.sleep(2.0)
+    if not portrait():
+        result('the screen stayed in landscape after the answer')
     # the alarm task closes itself, so bring the app back up for the next steps
     shell('am start -n ' + ACT, check=False)
     time.sleep(2)
