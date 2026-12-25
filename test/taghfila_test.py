@@ -266,13 +266,24 @@ def arabic_locale():
         time.sleep(4)
         adb('wait-for-device', check=False)
         shell('setprop persist.sys.locale ar-EG', check=False)
-        shell('setprop ctl.restart zygote', check=False)
-        for _ in range(40):
-            time.sleep(3)
+        applied = shell('getprop persist.sys.locale', check=False).strip()
+        if applied != 'ar-EG':
+            result('the emulator refused the Arabic locale (%r), staying on the default one' % applied)
+            return False
+        # a full reboot, and only carry on once the framework is really back up
+        adb('reboot', check=False)
+        time.sleep(12)
+        adb('wait-for-device', check=False)
+        for _ in range(60):
             if '1' in shell('getprop sys.boot_completed', check=False):
-                time.sleep(3)
-                result('device restarted under an Arabic locale: %s' % shell('getprop persist.sys.locale', check=False).strip())
-                return True
+                break
+            time.sleep(3)
+        time.sleep(10)
+        shell('input keyevent 82', check=False)
+        shell('wm dismiss-keyguard', check=False)
+        time.sleep(3)
+        result('device rebooted under an Arabic locale: %s' % shell('getprop persist.sys.locale', check=False).strip())
+        return True
     except Exception as e:
         result('locale switch skipped: ' + str(e).splitlines()[0][:100])
     return False
@@ -321,7 +332,13 @@ def upgrade_check():
     result('upgrade: installed the published build: ' + out.splitlines()[-1])
     shell('pm grant %s android.permission.POST_NOTIFICATIONS' % PKG, check=False)
     shell('am start -n ' + ACT, check=False)
-    node('هتنام الساعة', timeout=90)
+    try:
+        node('هتنام الساعة', timeout=90)
+    except AssertionError:
+        # the framework can still be settling after the locale change: start it once more
+        time.sleep(5)
+        shell('am start -n ' + ACT, check=False)
+        node('هتنام الساعة', timeout=90)
     tap_scrolled('تغيير')
     node('ملف من التليفون', timeout=20)
     items = [n for n in dump().iter('node') if (n.get('resource-id') or '') == 'android:id/text1']
